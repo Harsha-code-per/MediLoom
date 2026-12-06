@@ -56,10 +56,18 @@ test.describe('MediLoom live clinical workbench', () => {
     expect(errors).toEqual([]);
   });
 
-  test('refuses cross-origin API requests with 403', async ({ request }) => {
-    const res = await request.get('/api/health', {
+  test('refuses cross-origin requests with 403 and malformed JSON with 400', async ({
+    request,
+  }) => {
+    const crossSite = await request.get('/api/health', {
       headers: { Origin: 'https://untrusted.example' },
     });
-    expect(res.status()).toBe(403);
+    expect(crossSite.status()).toBe(403);
+
+    const malformed = await request.post('/api/intelligence/plan', {
+      headers: { 'Content-Type': 'application/json' },
+      data: '{invalid-json',
+    });
+    expect(malformed.status()).toBe(400);
   });
 });

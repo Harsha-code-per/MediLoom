@@ -4,7 +4,13 @@
  * Collaborators: src/client/hooks/use-locale.ts, src/client/components/*, src/client/pages/*
  * Governs: ACCESSIBILITY.md › Language Parity, CODE_QUALITY.md › Constants
  */
-import type { Locale, ScenarioMode, UserRole } from '../../shared/types/contracts.js';
+import {
+  ROLE_DISPLAY_NAMES,
+  SCENARIO_DISPLAY_NAMES,
+  type Locale,
+  type ScenarioMode,
+  type UserRole,
+} from '../../shared/types/contracts.js';
 
 /** Client transport and UI interaction limits. */
 export const CLIENT_LIMITS = {
@@ -93,17 +99,8 @@ const COPY_EN: UiCopy = {
   sourceGemini: 'Gemini 2.5 Grounded Brief',
   sourceFallback: 'Deterministic Engine Brief',
   backToHome: 'Product Home',
-  roleNames: {
-    hospital_pharmacist: 'Hospital Pharmacy Lead',
-    rural_phc_officer: 'Rural PHC Officer',
-    regional_coordinator: 'Regional Coordinator',
-  },
-  scenarioNames: {
-    normal: 'Normal Operations',
-    outbreak_surge: 'Outbreak Surge (+40%)',
-    monsoon_disruption: 'Monsoon Disruption (2x Lead)',
-    budget_constrained: 'Budget-Constrained',
-  },
+  roleNames: ROLE_DISPLAY_NAMES,
+  scenarioNames: SCENARIO_DISPLAY_NAMES,
 };
 
 const COPY_HI: UiCopy = {

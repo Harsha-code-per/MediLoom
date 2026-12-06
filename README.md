@@ -120,7 +120,7 @@ npm run audit:cq    # structural & code-craft audit (0 findings)
 npm start           # serves http://localhost:8080
 ```
 
-Configuration variables (see `.env.example`): `PORT` (`8080`), `NODE_ENV`, `LOG_LEVEL`, `ALLOWED_ORIGINS`, `GEMINI_API_KEY` (optional; falls back cleanly when omitted), `FIRESTORE_PROJECT_ID` (optional).
+Configuration variables (see `.env.example`): `PORT` (`8080`), `NODE_ENV`, `LOG_LEVEL`, `ALLOWED_ORIGINS`, `GEMINI_API_KEY` (optional; falls back cleanly when omitted), `TRANSFER_STORE_PATH` (optional file path for atomic JSON persistence).
 
 ## Deploy Commands
 

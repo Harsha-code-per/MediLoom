@@ -15,7 +15,7 @@ const envSchema = z.object({
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
   ALLOWED_ORIGINS: z.string().default(''),
   GEMINI_API_KEY: z.string().trim().optional(),
-  FIRESTORE_PROJECT_ID: z.string().trim().optional(),
+  TRANSFER_STORE_PATH: z.string().trim().min(1).optional(),
 });
 
 /** Typed application configuration parsed from process environment. */

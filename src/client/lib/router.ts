@@ -15,21 +15,20 @@ export type AppRoute =
   | '/app/redistribution'
   | '/app/procurement';
 
-const VALID_ROUTES = new Set<string>([
-  '/',
-  '/app/overview',
-  '/app/stockout',
-  '/app/expiry',
-  '/app/redistribution',
-  '/app/procurement',
-]);
+const ROUTE_LOOKUP: Readonly<Record<string, AppRoute>> = {
+  '/': '/',
+  '/app': '/app/overview',
+  '/app/': '/app/overview',
+  '/app/overview': '/app/overview',
+  '/app/stockout': '/app/stockout',
+  '/app/expiry': '/app/expiry',
+  '/app/redistribution': '/app/redistribution',
+  '/app/procurement': '/app/procurement',
+};
 
 /** Normalize any window pathname to a valid MediLoom AppRoute. */
 export function resolveRoute(pathname: string): AppRoute {
-  if (pathname === '/app' || pathname === '/app/') {
-    return '/app/overview';
-  }
-  return VALID_ROUTES.has(pathname) ? (pathname as AppRoute) : '/';
+  return ROUTE_LOOKUP[pathname] ?? '/';
 }
 
 /** Navigate programmatically via History API and notify active listeners. */

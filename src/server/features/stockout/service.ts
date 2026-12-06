@@ -6,21 +6,10 @@
  */
 import type { FacilityStock, SupplyPlanRequest } from '../../../shared/types/contracts.js';
 import type { RiskSeverity, StockoutForecast } from '../../../shared/types/plan-contracts.js';
-import {
-  DOMAIN_CONSTANTS,
-  resolveContextProfile,
-  type ContextProfile,
-} from '../../config/domain-rules.js';
+import { resolveContextProfile, type ContextProfile } from '../../config/domain-rules.js';
 import { LIMITS } from '../../config/limits.js';
+import { roundToHundredth, roundToTenth } from '../../lib/math.js';
 import { evaluateStockoutRules } from './strategies/registry.js';
-
-function roundTenth(value: number): number {
-  return Math.round(value * DOMAIN_CONSTANTS.PRECISION_FACTOR) / DOMAIN_CONSTANTS.PRECISION_FACTOR;
-}
-
-function roundBurn(value: number): number {
-  return Math.round(value * DOMAIN_CONSTANTS.BURN_PRECISION) / DOMAIN_CONSTANTS.BURN_PRECISION;
-}
 
 function classifySeverity(daysOfCover: number, ruleCount: number): RiskSeverity {
   if (daysOfCover <= LIMITS.CRITICAL_STOCKOUT_DAYS) {
@@ -36,14 +25,14 @@ function buildRunwaySeries(currentUnits: number, dailyBurn: number, horizonDays:
   const series: number[] = [];
   for (let day = 0; day <= horizonDays; day += 1) {
     const remaining = Math.max(0, currentUnits - dailyBurn * day);
-    series.push(roundTenth(remaining));
+    series.push(roundToTenth(remaining));
   }
   return series;
 }
 
 function forecastSingleRecord(record: FacilityStock, context: ContextProfile): StockoutForecast {
-  const adjustedDailyBurn = roundBurn(record.dailyConsumption * context.demandMultiplier);
-  const daysOfCover = roundTenth(record.currentUnits / adjustedDailyBurn);
+  const adjustedDailyBurn = roundToHundredth(record.dailyConsumption * context.demandMultiplier);
+  const daysOfCover = roundToTenth(record.currentUnits / adjustedDailyBurn);
   const triggeredRules = evaluateStockoutRules({
     record,
     context,

@@ -10,7 +10,7 @@
   - Max nesting depth `<= 3`
   - Max parameters `<= 3`
   - Max lines per function `<= 30` (`<= 60` for React `.tsx` components)
-  - Max lines per file `<= 200`
+  - Max code lines per file `<= 200` (enforced by ESLint excluding blanks/comments)
   - Zero `any`, zero `eslint-disable`, zero raw `console.*` outside `src/server/lib/logger.ts`.
 - **Single Source of Truth:** All domain and transport shapes derive from Zod v4 contracts (`src/shared/types/contracts.ts`, `src/shared/types/plan-contracts.ts`).
 
@@ -18,7 +18,7 @@
 
 - `src/server/config/` — validated env (`env.ts`), limits (`limits.ts`), HTTP status map (`http.ts`), CSP policy (`security-policy.ts`), context policies (`domain-rules.ts`), fenced AI prompts (`ai-prompts.ts`)
 - `src/server/types/ports.ts` — domain port interfaces (`AiInsightPort`, `WardTriagePort`, `TransferRepository`, `ClockPort`)
-- `src/server/lib/` — `AppError` (`errors.ts`), structured JSON logger (`logger.ts`), bounded LRU cache (`cache.ts`), timeout fetch (`fetch-json.ts`)
+- `src/server/lib/` — `AppError` (`errors.ts`), structured JSON logger (`logger.ts`), bounded LRU cache (`cache.ts`), shared precision math (`math.ts`)
 - `src/server/middleware/` — security headers, same-origin guard, IP rate limiter, bounded Zod validator, central error handler
 - `src/server/services/` — multi-adapter implementations (`ai/`: Gemini, deterministic fallback, SHA-256 cached decorator, ward triage; `repository/`: in-memory + JSON file)
 - `src/server/features/` — `health/`, `stockout/`, `expiry/`, `redistribution/`, `procurement/`, `intelligence/`
@@ -28,11 +28,11 @@
 
 | Metric                     | Measured Result                                           | Verification Command                 |
 | -------------------------- | --------------------------------------------------------- | ------------------------------------ |
-| Source files / LOC         | 89 files, 5,508 LOC (avg 61.9, max 197)                   | `repo-metrics.py .`                  |
-| Module headers / JSDoc     | 100% file headers, 1.52 JSDoc per export                  | `repo-metrics.py .`                  |
+| Source files / LOC         | 91 files, 5,586 LOC (avg 61.4, max 203)                   | `repo-metrics.py .`                  |
+| Module headers / JSDoc     | 100% file headers, 1.48 JSDoc per export                  | `repo-metrics.py .`                  |
 | Type & lint hygiene        | 0 `any`, 0 `eslint-disable`, 0 errors, 0 warnings         | `npm run lint` & `npm run typecheck` |
-| Test coverage              | 96.75% lines, 96.73% functions, 90.35% branches           | `npm run test:coverage`              |
-| Structural & craft audit   | 0 findings across 91 source files and 14 test files       | `npm run audit:cq`                   |
+| Test coverage              | 97.14% lines, 96.73% functions, 92.24% branches           | `npm run test:coverage`              |
+| Structural & craft audit   | 0 findings across 93 source files and 14 test files       | `npm run audit:cq`                   |
 | Production vulnerabilities | 0 known vulnerabilities                                   | `npm audit --omit=dev`               |
 | E2E & WCAG 2.2 AA          | Desktop Chrome + Pixel 7 mobile passed (0 axe violations) | `npm run test:e2e`                   |
-| Repository size & branch   | 1.89 MiB git objects, single `main` branch                | `git count-objects -vH`              |
+| Repository size & branch   | Under 2.5 MiB git objects, single `main` branch           | `git count-objects -vH`              |

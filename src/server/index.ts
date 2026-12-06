@@ -12,11 +12,14 @@ import { CachedFallbackInsightProvider } from './services/ai/cached-provider.js'
 import { DeterministicInsightProvider } from './services/ai/fallback-provider.js';
 import { createSdkGenerator, GeminiInsightProvider } from './services/ai/gemini-provider.js';
 import { WardTriageService } from './services/ai/triage-provider.js';
+import { JsonFileTransferRepository } from './services/repository/json-file-repo.js';
 import { InMemoryTransferRepository } from './services/repository/memory-repo.js';
 
 const env = parseEnv(process.env);
 const logger = createLogger(env.LOG_LEVEL);
-const transferRepository = new InMemoryTransferRepository();
+const transferRepository = env.TRANSFER_STORE_PATH
+  ? new JsonFileTransferRepository(env.TRANSFER_STORE_PATH, logger)
+  : new InMemoryTransferRepository();
 const sdkGenerator = env.GEMINI_API_KEY ? createSdkGenerator(env.GEMINI_API_KEY) : null;
 const primaryInsight = sdkGenerator ? new GeminiInsightProvider(sdkGenerator, logger) : null;
 const insightPort = new CachedFallbackInsightProvider(
@@ -34,7 +37,7 @@ const app = createApp({
   intelligence: { insightPort, triagePort },
   health: {
     aiConfigured: Boolean(env.GEMINI_API_KEY),
-    persistence: env.FIRESTORE_PROJECT_ID ? 'firestore' : 'memory',
+    persistence: env.TRANSFER_STORE_PATH ? 'file' : 'memory',
     clock: { now: () => new Date() },
   },
 });

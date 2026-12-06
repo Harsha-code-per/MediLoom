@@ -21,26 +21,33 @@ export interface LandingPageProps {
   readonly onNavigate: (route: AppRoute) => void;
 }
 
-const CAPABILITIES = [
+interface CapabilityItem {
+  readonly title: string;
+  readonly body: string;
+  readonly metric: string;
+  readonly route: AppRoute;
+}
+
+const CAPABILITIES: readonly CapabilityItem[] = [
   {
     title: 'Predict runway early',
     body: 'Combines daily clinic burn with surge and monsoon multipliers to flag sub-5-day stockouts ahead of empty counters.',
     metric: 'Facility A Medicine X: 4.0 days remaining',
-    route: '/app/stockout' as AppRoute,
+    route: '/app/stockout',
   },
   {
     title: 'Rescue near-expiry lots',
     body: 'Pairs surplus warehouse lots approaching expiry with deficit pharmacies while keeping a 10-day donor buffer and cold-chain gate.',
     metric: '13 units matched from Facility B before expiry',
-    route: '/app/expiry' as AppRoute,
+    route: '/app/expiry',
   },
   {
     title: 'Order net shortfalls only',
     body: 'Credits approved inbound transfers before calculating vendor reorder quantities, reducing emergency spend and wastage.',
     metric: '100% auditable deterministic baseline',
-    route: '/app/procurement' as AppRoute,
+    route: '/app/procurement',
   },
-] as const;
+];
 
 function LandingTopBar({
   copy,

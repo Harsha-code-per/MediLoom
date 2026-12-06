@@ -11,6 +11,7 @@ export const LIMITS = {
   BODY_MAX_BYTES: 65_536,
   RATE_WINDOW_MS: 60_000,
   RATE_MAX_REQUESTS: 60,
+  RATE_LIMIT_MAX_BUCKETS: 2_048,
   HTTP_TIMEOUT_MS: 12_000,
   /** Gemini SDK rejects deadlines shorter than 10 seconds. */
   AI_TIMEOUT_MS: 15_000,

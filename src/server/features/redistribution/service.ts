@@ -11,15 +11,12 @@ import {
   resolveContextProfile,
   type ContextProfile,
 } from '../../config/domain-rules.js';
+import { roundToTenth } from '../../lib/math.js';
 import { estimateTransitDays, isTransferFeasible } from './strategies/registry.js';
 
 interface DonorPoolEntry {
   readonly item: FacilityStock;
   available: number;
-}
-
-function roundTenth(value: number): number {
-  return Math.round(value * DOMAIN_CONSTANTS.PRECISION_FACTOR) / DOMAIN_CONSTANTS.PRECISION_FACTOR;
 }
 
 function computeExcessUnits(donor: FacilityStock, context: ContextProfile): number {
@@ -74,8 +71,8 @@ function buildProposal(input: ProposalBuildInput): RedistributionProposal {
     toFacilityId: recipient.facilityId,
     toFacilityName: recipient.facilityName,
     transferUnits: units,
-    donorDaysAfterTransfer: roundTenth((donor.currentUnits - units) / donorBurn),
-    recipientDaysAfterTransfer: roundTenth((recipient.currentUnits + units) / recBurn),
+    donorDaysAfterTransfer: roundToTenth((donor.currentUnits - units) / donorBurn),
+    recipientDaysAfterTransfer: roundToTenth((recipient.currentUnits + units) / recBurn),
     estimatedTransitDays: transitDays,
     preventsExpiryUnits,
     coldChainCompliant: !donor.coldChainRequired || transitDays <= 2,

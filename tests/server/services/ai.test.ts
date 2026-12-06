@@ -168,5 +168,13 @@ describe('WardTriageService', () => {
     );
     const fallbackTriage = await fallingBack.triage('Routine weekly audit', 'hi');
     expect(fallbackTriage.source).toBe('deterministic_fallback');
+
+    const unknownLabelNarrative = await new DeterministicInsightProvider().generate({
+      locale: 'en',
+      role: 'custom_lead',
+      scenario: 'custom_scenario',
+      factsSummary: '0 stockouts',
+    });
+    expect(unknownLabelNarrative.summary).toContain('custom_lead — custom_scenario');
   });
 });

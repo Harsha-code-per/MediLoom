@@ -58,10 +58,14 @@ describe('MediLoom Hono app scaffold', () => {
     expect(missing.status).toBe(HTTP_STATUS.NOT_FOUND);
   });
 
-  it('validates environment defaults cleanly', () => {
+  it('validates environment defaults and rejects invalid configuration cleanly', () => {
     const env = parseEnv({});
     expect(env.NODE_ENV).toBe('development');
     expect(env.PORT).toBe(8080);
+
+    const fileEnv = parseEnv({ TRANSFER_STORE_PATH: './data/ledger.json', NODE_ENV: 'production' });
+    expect(fileEnv.TRANSFER_STORE_PATH).toBe('./data/ledger.json');
+    expect(() => parseEnv({ PORT: '99999' })).toThrow();
   });
 
   it('serves static asset cache headers when serveClient is enabled', async () => {
@@ -71,7 +75,7 @@ describe('MediLoom Hono app scaffold', () => {
       serveClient: true,
       health: {
         aiConfigured: true,
-        persistence: 'firestore',
+        persistence: 'file',
         clock: { now: () => new Date('2026-12-06T04:00:00.000Z') },
       },
     });

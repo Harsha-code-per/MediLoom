@@ -2,10 +2,10 @@ import { Hono } from 'hono';
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { HTTP_STATUS } from '../../../src/server/config/http.js';
-import { fetchJsonWithTimeout } from '../../../src/server/lib/fetch-json.js';
 import { createLogger } from '../../../src/server/lib/logger.js';
 import { createErrorHandler } from '../../../src/server/middleware/error-handler.js';
 import { rateLimiter } from '../../../src/server/middleware/rate-limit.js';
+import { sameOriginGuard } from '../../../src/server/middleware/same-origin.js';
 import { getValidatedBody, validateBody } from '../../../src/server/middleware/validate.js';
 
 const logger = createLogger('error');
@@ -64,33 +64,51 @@ describe('validation and error-handler middleware', () => {
   });
 });
 
-describe('rate limiter and timeout fetch', () => {
-  it('enforces per-IP sliding window rate limits', async () => {
+describe('rate limiter and same-origin security middleware', () => {
+  it('enforces bounded per-IP quotas, Retry-After headers, and window resets', async () => {
+    vi.useFakeTimers();
     const app = new Hono();
     app.onError(createErrorHandler(logger));
-    app.use('*', rateLimiter(2, 60_000));
+    app.use('*', rateLimiter(2, 10_000, 2));
     app.get('/ping', (c) => c.text('pong'));
 
-    const headers = { 'x-forwarded-for': 'client-proxy-a' };
-    expect((await app.request('/ping', { headers })).status).toBe(HTTP_STATUS.OK);
-    expect((await app.request('/ping', { headers })).status).toBe(HTTP_STATUS.OK);
-    expect((await app.request('/ping', { headers })).status).toBe(HTTP_STATUS.TOO_MANY_REQUESTS);
-    expect((await app.request('/ping')).status).toBe(HTTP_STATUS.OK);
-  });
+    const headersA = { 'x-forwarded-for': 'client-proxy-a' };
+    expect((await app.request('/ping', { headers: headersA })).status).toBe(HTTP_STATUS.OK);
+    expect((await app.request('/ping', { headers: headersA })).status).toBe(HTTP_STATUS.OK);
 
-  it('wraps fetchJsonWithTimeout error status into AppError', async () => {
-    const mockFetch = vi
-      .fn()
-      .mockResolvedValueOnce(new Response(JSON.stringify({ ok: true }), { status: 200 }))
-      .mockResolvedValueOnce(new Response('nope', { status: 503 }));
-    vi.stubGlobal('fetch', mockFetch);
+    const throttled = await app.request('/ping', { headers: headersA });
+    expect(throttled.status).toBe(HTTP_STATUS.TOO_MANY_REQUESTS);
+    expect(Number(throttled.headers.get('retry-after'))).toBeGreaterThanOrEqual(1);
 
-    const data = await fetchJsonWithTimeout<{ ok: boolean }>('https://example.test/api');
-    expect(data.ok).toBe(true);
-    await expect(fetchJsonWithTimeout('https://example.test/fail')).rejects.toThrow(
-      'Upstream service request failed.',
+    // Fill cardinality cap so oldest IP bucket is evicted cleanly
+    expect((await app.request('/ping', { headers: { 'x-forwarded-for': 'ip-b' } })).status).toBe(
+      HTTP_STATUS.OK,
+    );
+    expect((await app.request('/ping', { headers: { 'x-forwarded-for': 'ip-c' } })).status).toBe(
+      HTTP_STATUS.OK,
     );
 
-    vi.unstubAllGlobals();
+    vi.advanceTimersByTime(11_000);
+    expect((await app.request('/ping', { headers: headersA })).status).toBe(HTTP_STATUS.OK);
+    vi.useRealTimers();
+  });
+
+  it('blocks Sec-Fetch-Site: cross-site and permits allowlisted origins', async () => {
+    const app = new Hono();
+    app.onError(createErrorHandler(logger));
+    app.use('*', sameOriginGuard('https://trusted.mediloom.org'));
+    app.post('/mutate', (c) => c.json({ ok: true }));
+
+    const blockedSite = await app.request('/mutate', {
+      method: 'POST',
+      headers: { host: 'mediloom.local', 'sec-fetch-site': 'cross-site' },
+    });
+    expect(blockedSite.status).toBe(HTTP_STATUS.FORBIDDEN);
+
+    const allowedOrigin = await app.request('/mutate', {
+      method: 'POST',
+      headers: { host: 'mediloom.local', origin: 'https://trusted.mediloom.org' },
+    });
+    expect(allowedOrigin.status).toBe(HTTP_STATUS.OK);
   });
 });

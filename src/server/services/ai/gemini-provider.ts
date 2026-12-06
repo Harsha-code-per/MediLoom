@@ -1,19 +1,16 @@
 /**
  * Live Google Gemini implementation of AiInsightPort using @google/genai structured output.
  * Enforces >= 10s SDK timeout, model fallback chain, and Zod re-validation on every response.
- * Collaborators: src/server/config/ai-prompts.ts, src/server/config/limits.ts
+ * Collaborators: src/server/config/ai-prompts.ts, gemini-chain.ts
  * Governs: SECURITY.md › Prompt Injection Defence, EFFICIENCY.md › Model Cascade
  */
 import { GoogleGenAI, Type, type Schema } from '@google/genai';
 import { decisionNarrativeSchema } from '../../../shared/types/plan-contracts.js';
-import {
-  buildNarrativePrompt,
-  GEMINI_MODEL_CHAIN,
-  NARRATIVE_SYSTEM_PROMPT,
-} from '../../config/ai-prompts.js';
+import { buildNarrativePrompt, NARRATIVE_SYSTEM_PROMPT } from '../../config/ai-prompts.js';
 import { LIMITS } from '../../config/limits.js';
 import type { Logger } from '../../lib/logger.js';
 import type { AiInsightPort, DecisionNarrative, NarrativeInput } from '../../types/ports.js';
+import { invokeGeminiChain } from './gemini-chain.js';
 
 /** Minimal generator interface injected into GeminiInsightProvider for clean testing. */
 export interface GeminiGenerator {
@@ -34,6 +31,8 @@ const NARRATIVE_RESPONSE_SCHEMA: Schema = {
   },
   required: ['summary', 'rootCause', 'prioritizedAction'],
 };
+
+const narrativeOutputSchema = decisionNarrativeSchema.omit({ source: true });
 
 /** Build a production GeminiGenerator backed by @google/genai with bounded timeout. */
 export function createSdkGenerator(apiKey: string): GeminiGenerator {
@@ -56,18 +55,6 @@ export function createSdkGenerator(apiKey: string): GeminiGenerator {
   };
 }
 
-function parseValidatedNarrative(rawText: string | undefined): DecisionNarrative | null {
-  if (!rawText) {
-    return null;
-  }
-  const parsedJson: unknown = JSON.parse(rawText);
-  const checked = decisionNarrativeSchema.omit({ source: true }).safeParse(parsedJson);
-  if (!checked.success) {
-    return null;
-  }
-  return { ...checked.data, source: 'gemini' };
-}
-
 /** Live Gemini narrative adapter cascading across GEMINI_MODEL_CHAIN before throwing. */
 export class GeminiInsightProvider implements AiInsightPort {
   public readonly name = 'gemini';
@@ -82,35 +69,18 @@ export class GeminiInsightProvider implements AiInsightPort {
 
   /** Try each model in GEMINI_MODEL_CHAIN and return the first schema-valid narrative. */
   public async generate(input: NarrativeInput): Promise<DecisionNarrative> {
-    const prompt = buildNarrativePrompt(input);
-    for (const model of GEMINI_MODEL_CHAIN) {
-      const result = await this.tryModel(model, prompt);
-      if (result) {
-        return result;
-      }
+    const data = await invokeGeminiChain({
+      generator: this.generator,
+      logger: this.logger,
+      eventTag: 'gemini_narrative',
+      systemInstruction: NARRATIVE_SYSTEM_PROMPT,
+      prompt: buildNarrativePrompt(input),
+      responseSchema: NARRATIVE_RESPONSE_SCHEMA,
+      zodSchema: narrativeOutputSchema,
+    });
+    if (!data) {
+      throw new Error('All Gemini models failed to produce a valid narrative.');
     }
-    throw new Error('All Gemini models failed to produce a valid narrative.');
-  }
-
-  private async tryModel(model: string, prompt: string): Promise<DecisionNarrative | null> {
-    try {
-      const rawText = await this.generator.generateJson({
-        model,
-        systemInstruction: NARRATIVE_SYSTEM_PROMPT,
-        prompt,
-        responseSchema: NARRATIVE_RESPONSE_SCHEMA,
-      });
-      const valid = parseValidatedNarrative(rawText);
-      if (!valid) {
-        this.logger.warn('gemini_invalid_schema_output', { model });
-      }
-      return valid;
-    } catch (err) {
-      this.logger.warn('gemini_model_failed', {
-        model,
-        error: err instanceof Error ? err.message : 'unknown',
-      });
-      return null;
-    }
+    return { ...data, source: 'gemini' };
   }
 }

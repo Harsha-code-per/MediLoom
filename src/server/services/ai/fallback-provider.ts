@@ -1,25 +1,15 @@
 /**
  * Deterministic rule-based narrative generator implementing AiInsightPort.
  * Guarantees MediLoom explains root causes and next steps in plain human language offline.
- * Collaborators: src/server/types/ports.ts, src/server/services/ai/cached-provider.ts
+ * Collaborators: src/server/types/ports.ts, src/shared/types/contracts.ts
  * Governs: docs/DECISIONS.md › ADR-003, PROBLEM_ALIGNMENT.md › Fail-Safe Operation
  */
+import { ROLE_DISPLAY_NAMES, SCENARIO_DISPLAY_NAMES } from '../../../shared/types/contracts.js';
 import type { AiInsightPort, DecisionNarrative, NarrativeInput } from '../../types/ports.js';
 
-/** Human-readable display labels for clinical roles. */
-export const ROLE_LABELS: Readonly<Record<string, string>> = {
-  hospital_pharmacist: 'Hospital Pharmacy Lead',
-  rural_phc_officer: 'Rural PHC Officer',
-  regional_coordinator: 'Regional Coordinator',
-};
-
-/** Human-readable display labels for supply scenarios. */
-export const SCENARIO_LABELS: Readonly<Record<string, string>> = {
-  normal: 'Normal Operations',
-  outbreak_surge: 'Outbreak Surge (+40%)',
-  monsoon_disruption: 'Monsoon Disruption (2x Lead)',
-  budget_constrained: 'Budget-Constrained',
-};
+function lookupDisplayLabel(table: Readonly<Record<string, string>>, key: string): string {
+  return table[key] ?? key;
+}
 
 /** Offline deterministic implementation of AiInsightPort using verified engine facts. */
 export class DeterministicInsightProvider implements AiInsightPort {
@@ -27,8 +17,8 @@ export class DeterministicInsightProvider implements AiInsightPort {
 
   /** Produce a localized, fact-grounded narrative without external network calls. */
   public generate(input: NarrativeInput): Promise<DecisionNarrative> {
-    const roleLabel = ROLE_LABELS[input.role] ?? input.role;
-    const scenarioLabel = SCENARIO_LABELS[input.scenario] ?? input.scenario;
+    const roleLabel = lookupDisplayLabel(ROLE_DISPLAY_NAMES, input.role);
+    const scenarioLabel = lookupDisplayLabel(SCENARIO_DISPLAY_NAMES, input.scenario);
 
     if (input.locale === 'hi') {
       return Promise.resolve({

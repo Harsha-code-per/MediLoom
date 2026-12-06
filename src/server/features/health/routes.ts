@@ -11,7 +11,7 @@ import type { ClockPort } from '../../types/ports.js';
 /** Dependencies required by the health route handler. */
 export interface HealthRouteDeps {
   readonly aiConfigured: boolean;
-  readonly persistence: 'memory' | 'firestore';
+  readonly persistence: 'memory' | 'file';
   readonly clock: ClockPort;
 }
 

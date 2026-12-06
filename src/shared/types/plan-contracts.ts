@@ -131,6 +131,11 @@ export const transferActionSchema = z.object({
   status: z.enum(['proposed', 'approved', 'dispatched']),
 });
 
+/** Persisted transfer decision ledger entry validated on disk reads. */
+export const transferDecisionRecordSchema = transferActionSchema.extend({
+  updatedAt: z.string().min(1),
+});
+
 export type RiskSeverity = z.infer<typeof riskSeveritySchema>;
 export type StockoutForecast = z.infer<typeof stockoutForecastSchema>;
 export type ExpiryRisk = z.infer<typeof expiryRiskSchema>;

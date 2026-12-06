@@ -55,7 +55,7 @@ export const healthResponseSchema = z.object({
   status: z.literal('ok'),
   service: z.literal('mediloom'),
   aiConfigured: z.boolean(),
-  persistence: z.enum(['memory', 'firestore']),
+  persistence: z.enum(['memory', 'file']),
   timestamp: z.string(),
 });
 
@@ -71,3 +71,18 @@ export type FacilityStock = z.infer<typeof facilityStockSchema>;
 export type SupplyPlanRequest = z.infer<typeof supplyPlanRequestSchema>;
 /** Health endpoint payload type. */
 export type HealthResponse = z.infer<typeof healthResponseSchema>;
+
+/** Canonical English display names shared by server AI fallbacks and client labels. */
+export const ROLE_DISPLAY_NAMES: Readonly<Record<UserRole, string>> = {
+  hospital_pharmacist: 'Hospital Pharmacy Lead',
+  rural_phc_officer: 'Rural PHC Officer',
+  regional_coordinator: 'Regional Coordinator',
+};
+
+/** Canonical English scenario display names shared by server AI fallbacks and client labels. */
+export const SCENARIO_DISPLAY_NAMES: Readonly<Record<ScenarioMode, string>> = {
+  normal: 'Normal Operations',
+  outbreak_surge: 'Outbreak Surge (+40%)',
+  monsoon_disruption: 'Monsoon Disruption (2x Lead)',
+  budget_constrained: 'Budget-Constrained',
+};

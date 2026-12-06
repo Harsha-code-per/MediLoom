@@ -9,15 +9,16 @@ import { Hono } from 'hono';
 import { compress } from 'hono/compress';
 import { HTTP_STATUS } from './config/http.js';
 import { LIMITS } from './config/limits.js';
-import { createExpiryRoutes } from './features/expiry/routes.js';
-import { createHealthRoutes, type HealthRouteDeps } from './features/health/routes.js';
 import {
+  createExpiryRoutes,
+  createHealthRoutes,
   createIntelligenceRoutes,
+  createProcurementRoutes,
+  createRedistributionRoutes,
+  createStockoutRoutes,
+  type HealthRouteDeps,
   type IntelligenceRouteDeps,
-} from './features/intelligence/routes.js';
-import { createProcurementRoutes } from './features/procurement/routes.js';
-import { createRedistributionRoutes } from './features/redistribution/routes.js';
-import { createStockoutRoutes } from './features/stockout/routes.js';
+} from './features/index.js';
 import { AppError } from './lib/errors.js';
 import type { Logger } from './lib/logger.js';
 import { createErrorHandler } from './middleware/error-handler.js';

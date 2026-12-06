@@ -76,6 +76,33 @@ describe('intelligent procurement planning', () => {
     expect(warningOrders[0]?.recommendedOrderUnits).toBeGreaterThan(0);
   });
 
+  it('assigns critical urgency and computes estimated INR cost below half reorder point', () => {
+    const criticalOrders = planProcurement(
+      {
+        ...procurementRequest,
+        records: [
+          {
+            facilityId: 'fac-crit',
+            facilityName: 'Facility Crit',
+            facilityType: 'rural_phc',
+            medicineId: 'med-c',
+            medicineName: 'Medicine C',
+            currentUnits: 2,
+            dailyConsumption: 3,
+            daysToExpiry: 90,
+            supplierLeadTimeDays: 6,
+            unitCostInr: 50,
+            coldChainRequired: false,
+          },
+        ],
+      },
+      [],
+    );
+    const first = criticalOrders[0];
+    expect(first?.urgency).toBe('critical');
+    expect(first?.estimatedCostInr).toBe((first?.recommendedOrderUnits ?? 0) * 50);
+  });
+
   it('serves procurement recommendations via POST /api/procurement/plan', async () => {
     const app = createApp({
       logger: createLogger('error'),

@@ -53,27 +53,6 @@
   white-space: nowrap;
 }
 
-@media (max-width: 600px) {
-  .landing-topbar {
-    flex-wrap: nowrap;
-    gap: 0.5rem;
-    padding-bottom: 1.5rem;
-  }
-
-  .landing-wordmark {
-    font-size: 1.25rem;
-  }
-
-  .landing-status-chip {
-    padding: 0.3rem 0.55rem;
-    font-size: 0.75rem;
-  }
-
-  .landing-nav-cta {
-    display: none;
-  }
-}
-
 .landing-lang-btn,
 .landing-nav-cta {
   min-height: 44px;
@@ -97,6 +76,27 @@
 .landing-nav-cta {
   background: var(--highlight-citron);
   color: var(--highlight-ink);
+}
+
+@media (max-width: 600px) {
+  .landing-topbar {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    padding-bottom: 1.5rem;
+  }
+
+  .landing-wordmark {
+    font-size: 1.25rem;
+  }
+
+  .landing-status-chip {
+    padding: 0.3rem 0.55rem;
+    font-size: 0.75rem;
+  }
+
+  .landing-nav-cta {
+    display: none;
+  }
 }
 
 .landing-hero-grid {

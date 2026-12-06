@@ -41,7 +41,7 @@ const procurementRequest: SupplyPlanRequest = {
 };
 
 describe('intelligent procurement planning', () => {
-  it('subtracts inbound transfers before recommending purchase order quantities', () => {
+  it('subtracts inbound transfers and assigns warning urgency near reorder point', () => {
     const transfers = proposeRedistributions(procurementRequest);
     const orders = planProcurement(procurementRequest, transfers);
     const facAOrder = orders.find((o) => o.facilityName === 'Facility A');
@@ -50,6 +50,30 @@ describe('intelligent procurement planning', () => {
     expect(facAOrder?.netAvailableWithInbound).toBeGreaterThan(5);
     expect(facBOrder?.recommendedOrderUnits).toBe(0);
     expect(facBOrder?.urgency).toBe('healthy');
+
+    const warningOrders = planProcurement(
+      {
+        ...procurementRequest,
+        records: [
+          {
+            facilityId: 'fac-w',
+            facilityName: 'Facility W',
+            facilityType: 'district_hub',
+            medicineId: 'med-w',
+            medicineName: 'Medicine W',
+            currentUnits: 20,
+            dailyConsumption: 2,
+            daysToExpiry: 90,
+            supplierLeadTimeDays: 5,
+            unitCostInr: 40,
+            coldChainRequired: false,
+          },
+        ],
+      },
+      [],
+    );
+    expect(warningOrders[0]?.urgency).toBe('warning');
+    expect(warningOrders[0]?.recommendedOrderUnits).toBeGreaterThan(0);
   });
 
   it('serves procurement recommendations via POST /api/procurement/plan', async () => {

@@ -28,6 +28,22 @@ export interface AiInsightPort {
   generate(input: NarrativeInput): Promise<DecisionNarrative>;
 }
 
+/** Structured context extracted from an unstructured ward or pharmacy alert. */
+export interface TriageAssessment {
+  readonly suggestedRole: 'hospital_pharmacist' | 'rural_phc_officer' | 'regional_coordinator';
+  readonly suggestedScenario:
+    'normal' | 'outbreak_surge' | 'monsoon_disruption' | 'budget_constrained';
+  readonly urgencyNote: string;
+  readonly extractedMedicineHint: string | null;
+  readonly source: 'gemini' | 'deterministic_fallback';
+}
+
+/** Port for parsing free-text ward alerts into structured operational context. */
+export interface WardTriagePort {
+  readonly name: string;
+  triage(note: string, locale: 'en' | 'hi'): Promise<TriageAssessment>;
+}
+
 /** Stored transfer authorization record. */
 export interface TransferDecisionRecord {
   readonly id: string;

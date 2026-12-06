@@ -15,6 +15,7 @@ export default defineConfig({
         'src/server/index.ts',
         'src/client/types/**',
         'src/server/types/**',
+        'src/server/features/**/types.ts',
       ],
       thresholds: {
         lines: 95,

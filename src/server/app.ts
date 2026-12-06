@@ -11,6 +11,10 @@ import { HTTP_STATUS } from './config/http.js';
 import { LIMITS } from './config/limits.js';
 import { createExpiryRoutes } from './features/expiry/routes.js';
 import { createHealthRoutes, type HealthRouteDeps } from './features/health/routes.js';
+import {
+  createIntelligenceRoutes,
+  type IntelligenceRouteDeps,
+} from './features/intelligence/routes.js';
 import { createProcurementRoutes } from './features/procurement/routes.js';
 import { createRedistributionRoutes } from './features/redistribution/routes.js';
 import { createStockoutRoutes } from './features/stockout/routes.js';
@@ -28,16 +32,11 @@ export interface AppDeps {
   readonly allowedOrigins: string;
   readonly health: HealthRouteDeps;
   readonly transferRepository?: TransferRepository;
+  readonly intelligence?: Omit<IntelligenceRouteDeps, 'logger'>;
   readonly serveClient?: boolean;
 }
 
-function mountApiRoutes(app: Hono, deps: AppDeps): void {
-  app.use('/api/*', rateLimiter());
-  app.use('/api/*', sameOriginGuard(deps.allowedOrigins));
-  app.route('/api/health', createHealthRoutes(deps.health));
-  app.route('/api/stockout', createStockoutRoutes(deps.logger));
-  app.route('/api/expiry', createExpiryRoutes(deps.logger));
-  app.route('/api/procurement', createProcurementRoutes(deps.logger));
+function mountOptionalFeatureRoutes(app: Hono, deps: AppDeps): void {
   if (deps.transferRepository) {
     app.route(
       '/api/redistribution',
@@ -48,6 +47,26 @@ function mountApiRoutes(app: Hono, deps: AppDeps): void {
       }),
     );
   }
+  if (deps.intelligence) {
+    app.route(
+      '/api/intelligence',
+      createIntelligenceRoutes({
+        logger: deps.logger,
+        insightPort: deps.intelligence.insightPort,
+        triagePort: deps.intelligence.triagePort,
+      }),
+    );
+  }
+}
+
+function mountApiRoutes(app: Hono, deps: AppDeps): void {
+  app.use('/api/*', rateLimiter());
+  app.use('/api/*', sameOriginGuard(deps.allowedOrigins));
+  app.route('/api/health', createHealthRoutes(deps.health));
+  app.route('/api/stockout', createStockoutRoutes(deps.logger));
+  app.route('/api/expiry', createExpiryRoutes(deps.logger));
+  app.route('/api/procurement', createProcurementRoutes(deps.logger));
+  mountOptionalFeatureRoutes(app, deps);
   app.all('/api/*', () => {
     throw new AppError(HTTP_STATUS.NOT_FOUND, 'NOT_FOUND', 'API endpoint not found.');
   });

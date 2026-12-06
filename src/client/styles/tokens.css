@@ -1,4 +1,4 @@
-/* Clinical Cartography & Dispatch Ledger design tokens */
+/* Clinical Cartography & Dispatch Ledger design tokens with self-hosted Latin + Devanagari fonts */
 :root {
   --bg-paper: #f7f5f0;
   --bg-surface: #ffffff;
@@ -8,10 +8,14 @@
   --border-hairline: #cbd5e1;
   --accent-teal: #0d6e6e;
   --accent-teal-hover: #095252;
+  --accent-soft: #e6f4f1;
   --status-critical: #b91c1c;
-  --status-warning: #b45309;
-  --status-surplus: #15803d;
+  --status-critical-bg: #fef2f2;
+  --status-warning: #92400e;
+  --status-warning-bg: #fffbeb;
+  --status-healthy: #166534;
+  --status-healthy-bg: #f0fdf4;
   --focus-ring: #0f172a;
-  --font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: 'Noto Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }

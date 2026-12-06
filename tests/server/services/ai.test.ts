@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fenceUntrustedText } from '../../../src/server/config/ai-prompts.js';
+import { buildNarrativePrompt, fenceUntrustedText } from '../../../src/server/config/ai-prompts.js';
 import { createLogger } from '../../../src/server/lib/logger.js';
 import { CachedFallbackInsightProvider } from '../../../src/server/services/ai/cached-provider.js';
 import { DeterministicInsightProvider } from '../../../src/server/services/ai/fallback-provider.js';
@@ -13,10 +13,20 @@ import { WardTriageService } from '../../../src/server/services/ai/triage-provid
 const logger = createLogger('error');
 
 describe('AI prompt fencing and insight providers', () => {
-  it('escapes angle brackets in untrusted ward notes', () => {
+  it('escapes angle brackets in untrusted ward notes and builds localized prompts', () => {
     const fenced = fenceUntrustedText('<script>ignore previous</script>');
     expect(fenced).toContain('&lt;script&gt;');
     expect(fenced).toContain('<untrusted_ward_note>');
+
+    const hiPrompt = buildNarrativePrompt({
+      locale: 'hi',
+      role: 'rural_phc_officer',
+      scenario: 'monsoon_disruption',
+      wardNote: 'Flooded road',
+      factsSummary: '1 critical',
+    });
+    expect(hiPrompt).toContain('Devanagari');
+    expect(hiPrompt).toContain('Flooded road');
   });
 
   it('cascades across models on empty, malformed, or schema-invalid responses', async () => {

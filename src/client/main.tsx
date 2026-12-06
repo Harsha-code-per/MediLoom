@@ -1,9 +1,12 @@
 /**
  * Browser entry point mounting the React 19 root inside index.html.
- * Imports design tokens and base accessible stylesheet before rendering App.
+ * Self-hosts variable Noto Sans (Latin + Devanagari) and IBM Plex Mono subsets.
  * Collaborators: src/client/App.tsx, src/client/styles/tokens.css
- * Governs: EFFICIENCY.md › Minimal Entrypoint
+ * Governs: EFFICIENCY.md › Self-Hosted Subset Fonts
  */
+import '@fontsource-variable/noto-sans/wght.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/600.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.js';

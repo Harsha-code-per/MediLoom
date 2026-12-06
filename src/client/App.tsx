@@ -1,18 +1,25 @@
 /**
- * Root React component rendering the MediLoom scaffold shell and live engine readiness status.
- * Serves as the anchor for lazy-loaded workbench modules built in subsequent steps.
- * Collaborators: src/client/components/layout/AppShell.tsx, src/client/hooks/use-locale.ts
- * Governs: ACCESSIBILITY.md › Landmarks, EFFICIENCY.md › Initial Payload
+ * Root React component pairing the Supply Equilibrium Hero with the code-split Supply Workbench.
+ * Manages top-level health readiness, locale switching, and smooth focus handoff to results.
+ * Collaborators: src/client/components/layout/HeroEquilibrium.tsx, SupplyWorkbench.tsx
+ * Governs: ACCESSIBILITY.md › Focus Management, EFFICIENCY.md › Route Code-Splitting
  */
-import { useEffect, useState, type JSX } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type JSX } from 'react';
 import type { HealthResponse } from '../shared/types/contracts.js';
 import { AppShell } from './components/layout/AppShell.js';
-import { SHELL_COPY, type ShellCopy } from './config/labels.js';
+import { HeroEquilibrium } from './components/layout/HeroEquilibrium.js';
+import { SHELL_COPY, type UiCopy } from './config/labels.js';
 import { useLocale } from './hooks/use-locale.js';
 import { fetchHealthStatus } from './lib/api-client.js';
 import type { AsyncState } from './types/ui-state.js';
 
-function resolveStatusText(health: AsyncState<HealthResponse>, copy: ShellCopy): string {
+const LazyWorkbench = lazy(() =>
+  import('./components/workbench/SupplyWorkbench.js').then((mod) => ({
+    default: mod.SupplyWorkbench,
+  })),
+);
+
+function resolveStatusText(health: AsyncState<HealthResponse>, copy: UiCopy): string {
   if (health.status === 'ready') {
     return copy.statusReady;
   }
@@ -26,6 +33,7 @@ function resolveStatusText(health: AsyncState<HealthResponse>, copy: ShellCopy):
 export function App(): JSX.Element {
   const { locale, toggleLocale } = useLocale('en');
   const [health, setHealth] = useState<AsyncState<HealthResponse>>({ status: 'loading' });
+  const verdictHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const copy = SHELL_COPY[locale];
 
   useEffect(() => {
@@ -53,13 +61,16 @@ export function App(): JSX.Element {
 
   return (
     <AppShell locale={locale} onToggleLocale={toggleLocale}>
-      <section className="hero-panel" aria-labelledby="hero-heading">
-        <h1 id="hero-heading">{copy.heroHeadline}</h1>
-        <p>{copy.heroSubhead}</p>
-        <p className="status-pill" role="status" aria-live="polite">
-          {statusText}
-        </p>
-      </section>
+      <HeroEquilibrium
+        locale={locale}
+        engineStatusText={statusText}
+        onJumpToWorkbench={() => {
+          verdictHeadingRef.current?.focus();
+        }}
+      />
+      <Suspense fallback={<p className="panel">Loading supply workbench...</p>}>
+        <LazyWorkbench locale={locale} verdictHeadingRef={verdictHeadingRef} />
+      </Suspense>
     </AppShell>
   );
 }

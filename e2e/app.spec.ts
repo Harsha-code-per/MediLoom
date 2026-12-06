@@ -1,8 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-test.describe('MediLoom live shell', () => {
-  test('renders cleanly without CSP errors, overflow, or WCAG 2.2 AA violations', async ({
+test.describe('MediLoom live clinical workbench', () => {
+  test('renders full workbench, switches context, runs ward triage, and passes WCAG 2.2 AA', async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -15,21 +15,44 @@ test.describe('MediLoom live shell', () => {
 
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect(page.getByRole('status')).toContainText('Supply intelligence engine ready');
+    await expect(page.getByRole('heading', { name: 'Decision Intelligence Brief' })).toBeVisible();
 
-    const overflow = await page.evaluate(
+    const overflowBefore = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth,
     );
-    expect(overflow).toBe(false);
+    expect(overflowBefore).toBe(false);
 
-    const results = await new AxeBuilder({ page })
+    // Keyboard & context flow: switch scenario to Outbreak Surge and test Ward Alert validation
+    await page.getByRole('radio', { name: 'Outbreak Surge (+40%)' }).click();
+    await page.getByRole('button', { name: 'Apply Alert Context' }).click();
+    await expect(page.getByRole('alert')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Try dengue flood alert' }).click();
+    await page.getByRole('button', { name: 'Apply Alert Context' }).click();
+    await expect(page.getByText(/Classified alert as monsoon_disruption/i)).toBeVisible();
+
+    // Approve first transfer proposal
+    await page.getByRole('button', { name: 'Approve Transfer' }).first().click();
+    await expect(page.getByRole('button', { name: 'Mark Dispatched' }).first()).toBeVisible();
+
+    const axeEn = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
       .analyze();
-    expect(results.violations).toEqual([]);
+    expect(axeEn.violations).toEqual([]);
 
+    // Switch to Hindi and re-check accessibility & overflow
     await page.getByRole('button', { name: 'हिन्दी में देखें' }).click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'hi');
 
+    const overflowAfter = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(overflowAfter).toBe(false);
+
+    const axeHi = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(axeHi.violations).toEqual([]);
     expect(errors).toEqual([]);
   });
 

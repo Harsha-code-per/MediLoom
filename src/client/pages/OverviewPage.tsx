@@ -1,6 +1,6 @@
 /**
  * Overview & Decision Intelligence page at /app/overview.
- * Hosts context configuration, plain-language ward triage, AI decision brief, and module links.
+ * Pairs top-level executive KPI cards with context selection, ward alert triage, and AI brief.
  * Collaborators: ContextBar.tsx, WardAlertTriage.tsx, DecisionVerdictCard.tsx
  * Governs: PROBLEM_ALIGNMENT.md › AI Decision Intelligence
  */
@@ -22,60 +22,67 @@ export interface OverviewPageProps {
   readonly onNavigate: (route: AppRoute) => void;
 }
 
-function ModuleQuickLinks({
+function OverviewKpiStrip({
   plan,
   onNavigate,
 }: {
   readonly plan: SupplyPlanResponse;
   readonly onNavigate: (route: AppRoute) => void;
 }): JSX.Element {
-  const links: readonly {
+  const m = plan.summaryMetrics;
+  const kpis: readonly {
     readonly to: AppRoute;
-    readonly title: string;
-    readonly metric: string;
+    readonly label: string;
+    readonly value: string;
+    readonly sub: string;
   }[] = [
     {
       to: '/app/stockout',
-      title: 'Stockout Runway & Matrix',
-      metric: `${String(plan.summaryMetrics.criticalStockouts)} critical`,
+      label: 'Critical Stockouts',
+      value: String(m.criticalStockouts),
+      sub: 'View 14-day runway',
     },
     {
       to: '/app/expiry',
-      title: 'FEFO Expiry Rescue',
-      metric: `${String(plan.summaryMetrics.atRiskExpiryUnits)}u at risk`,
+      label: 'At-Risk Expiry Units',
+      value: `${String(m.atRiskExpiryUnits)} units`,
+      sub: 'Inspect FEFO batches',
     },
     {
       to: '/app/redistribution',
-      title: 'Redistribution Hub',
-      metric: `${String(plan.summaryMetrics.totalTransfersProposed)} proposals`,
+      label: 'Matched Transfers',
+      value: `${String(m.totalTransfersProposed)} (${String(m.totalUnitsRedistributed)}u)`,
+      sub: 'Review route approvals',
     },
     {
       to: '/app/procurement',
-      title: 'Procurement Schedule',
-      metric: `INR ${plan.summaryMetrics.totalProcurementCostInr.toLocaleString('en-IN')}`,
+      label: 'Net Procurement',
+      value: `INR ${m.totalProcurementCostInr.toLocaleString('en-IN')}`,
+      sub: 'Open reorder schedule',
     },
   ];
   return (
-    <section className="quick-nav-grid" aria-label="Module shortcuts">
-      {links.map((card) => (
+    <section className="overview-kpi-grid" aria-label="Supply summary metrics">
+      {kpis.map((item) => (
         <a
-          key={card.to}
-          href={card.to}
-          className="quick-nav-card"
+          key={item.to}
+          href={item.to}
+          className="overview-kpi-card"
           onClick={(e) => {
             e.preventDefault();
-            onNavigate(card.to);
+            onNavigate(item.to);
           }}
         >
-          <span>{card.title}</span>
-          <strong>{card.metric} →</strong>
+          <span className="overview-kpi-label">{item.label}</span>
+          <strong className="overview-kpi-value">{item.value}</strong>
+          <span className="overview-kpi-sub">{item.sub}</span>
         </a>
       ))}
     </section>
   );
 }
 
-/** Render executive intelligence overview and links to each dedicated feature module. */
+/** Render executive intelligence overview and context controls. */
 export function OverviewPage({
   locale,
   ctrl,
@@ -88,9 +95,10 @@ export function OverviewPage({
       <div className="page-title-block">
         <h1>Command Overview</h1>
         <p className="hint-text">
-          Configure operational context, triage ward alerts, and review grounded AI supply guidance.
+          Configure operational context, triage ward alerts, and inspect grounded supply guidance.
         </p>
       </div>
+      <OverviewKpiStrip plan={plan} onNavigate={onNavigate} />
       <ContextBar
         locale={locale}
         presetId={ctrl.presetId}
@@ -106,7 +114,6 @@ export function OverviewPage({
         onApplyAlert={ctrl.applyWardAlert}
       />
       <DecisionVerdictCard locale={locale} plan={plan} headingRef={verdictHeadingRef} />
-      <ModuleQuickLinks plan={plan} onNavigate={onNavigate} />
     </div>
   );
 }

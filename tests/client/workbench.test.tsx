@@ -30,6 +30,8 @@ describe('SupplyWorkbench overview, sidebar, and triage flows', () => {
 
     await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }));
     await user.click(screen.getByRole('button', { name: 'Expand sidebar' }));
+    await user.click(screen.getByRole('link', { name: 'Stock' }));
+    expect(onNavigate).toHaveBeenCalledWith('/app/stockout');
 
     await user.click(screen.getByRole('button', { name: 'Apply Alert Context' }));
     expect(screen.getByRole('alert')).toHaveTextContent('at least 5 characters');
@@ -43,7 +45,7 @@ describe('SupplyWorkbench overview, sidebar, and triage flows', () => {
     await user.click(screen.getByRole('radio', { name: 'Regional Coordinator' }));
     await user.click(screen.getByRole('radio', { name: 'Outbreak Surge (+40%)' }));
     await user.click(screen.getByRole('button', { name: /Rural Dengue Surge/i }));
-    await user.click(screen.getByRole('link', { name: /Stockout Runway & Matrix/i }));
+    await user.click(screen.getByRole('link', { name: /Critical Stockouts/i }));
     expect(onNavigate).toHaveBeenCalledWith('/app/stockout');
   });
 });

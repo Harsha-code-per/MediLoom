@@ -1,8 +1,9 @@
-/* Multi-Page Workspace Shell, Collapsible Sidebar & Bottom Tab Bar */
+/* Multi-Page Workspace Shell, Gemini-Style Hover-Morph Sidebar & Responsive Navigation */
 .ws-layout {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  background: var(--bg-paper);
 }
 
 @media (min-width: 768px) {
@@ -24,23 +25,30 @@
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
-    padding: 1rem 0.75rem;
+    gap: 1rem;
+    padding: 0.875rem 0.75rem;
     background: var(--bg-sidebar);
     border-right: 1px solid var(--border-hairline);
-    transition: width 0.2s ease;
+    transition: width 0.18s ease;
+    overflow: hidden;
   }
 
   .ws-sidebar-collapsed {
-    width: 76px;
+    width: 72px;
+    padding: 0.875rem 0.625rem;
   }
 }
 
 .ws-sidebar-top {
+  min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
+}
+
+.ws-sidebar-top-collapsed {
+  justify-content: center;
 }
 
 .ws-brand-link {
@@ -50,29 +58,96 @@
   text-decoration: none;
   color: var(--ink-primary);
   font-weight: 800;
+  min-width: 0;
 }
 
 .ws-brand-text {
-  font-size: 1.2rem;
+  font-size: 1.125rem;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
-.ws-collapse-btn,
-.ws-lang-btn {
-  min-height: 44px;
-  min-width: 44px;
-  border: 1px solid var(--border-hairline);
+.ws-collapse-btn {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
   border-radius: 0.5rem;
-  background: var(--bg-surface);
-  color: var(--ink-primary);
-  font: inherit;
-  font-weight: 600;
+  background: transparent;
+  color: var(--ink-secondary);
   cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.ws-collapse-btn:hover,
+.ws-collapse-btn:focus-visible {
+  background: var(--bg-sidebar-hover);
+  color: var(--ink-primary);
+}
+
+/* Gemini-style single logo button in collapsed rail that morphs to expand icon on hover/focus */
+.ws-rail-logo-toggle {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 0.625rem;
+  background: transparent;
+  color: var(--ink-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.ws-rail-logo-default,
+.ws-rail-logo-hover {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    opacity 0.16s ease,
+    transform 0.16s ease;
+}
+
+.ws-rail-logo-default {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.ws-rail-logo-hover {
+  opacity: 0;
+  transform: scale(0.84);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 0.625rem;
+}
+
+.ws-rail-logo-toggle:hover .ws-rail-logo-default,
+.ws-rail-logo-toggle:focus-visible .ws-rail-logo-default {
+  opacity: 0;
+  transform: scale(0.84);
+}
+
+.ws-rail-logo-toggle:hover .ws-rail-logo-hover,
+.ws-rail-logo-toggle:focus-visible .ws-rail-logo-hover {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .ws-nav-list {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.3rem;
   flex: 1;
 }
 
@@ -86,6 +161,16 @@
   text-decoration: none;
   color: var(--ink-secondary);
   font-weight: 600;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  transition:
+    background-color 0.14s ease,
+    color 0.14s ease;
+}
+
+.ws-sidebar-collapsed .ws-nav-item {
+  justify-content: center;
+  padding: 0.5rem;
 }
 
 .ws-nav-item:hover {
@@ -94,13 +179,15 @@
 }
 
 .ws-nav-item-active {
-  background: var(--accent-teal);
-  color: #ffffff;
+  background: var(--accent-soft);
+  color: var(--accent-teal);
+  font-weight: 700;
+  box-shadow: inset 3px 0 0 var(--accent-teal);
 }
 
 .ws-nav-item-active:hover {
-  background: var(--accent-teal-hover);
-  color: #ffffff;
+  background: var(--accent-soft);
+  color: var(--accent-teal);
 }
 
 .ws-nav-icon,
@@ -112,11 +199,25 @@
 
 .ws-sidebar-foot {
   margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-hairline);
 }
 
 .ws-lang-btn {
+  min-height: 40px;
   width: 100%;
-  padding: 0.5rem;
+  padding: 0.45rem 0.625rem;
+  border: 1px solid var(--border-hairline);
+  border-radius: 0.5rem;
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .ws-content-col {
@@ -126,41 +227,129 @@
   flex-direction: column;
 }
 
-.ws-mobile-topbar {
+.ws-topbar {
   position: sticky;
   top: 0;
   z-index: 20;
+  min-height: 58px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.75rem 1rem;
-  background: var(--bg-surface);
+  gap: 0.75rem;
+  padding: 0.625rem 1rem;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border-hairline);
 }
 
 @media (min-width: 768px) {
-  .ws-mobile-topbar {
+  .ws-topbar {
+    padding: 0.625rem 2rem;
+  }
+}
+
+.ws-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.ws-topbar-mobile-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  color: var(--ink-primary);
+  font-weight: 800;
+}
+
+.ws-breadcrumb {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .ws-topbar-mobile-brand {
     display: none;
+  }
+
+  .ws-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+  }
+
+  .ws-crumb-root {
+    color: var(--ink-secondary);
+    font-weight: 500;
+  }
+
+  .ws-crumb-sep {
+    color: var(--border-hairline);
+  }
+
+  .ws-crumb-current {
+    color: var(--ink-primary);
+    font-weight: 700;
   }
 }
 
 .ws-topbar-right {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.625rem;
+}
+
+.ws-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-teal);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ws-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--accent-mint);
+}
+
+.ws-mobile-lang-btn {
+  min-height: 40px;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--border-hairline);
+  border-radius: 0.5rem;
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (min-width: 768px) {
+  .ws-mobile-lang-btn {
+    display: none;
+  }
 }
 
 .ws-main {
   width: 100%;
-  max-width: 1120px;
+  max-width: 1280px;
   margin: 0 auto;
   padding: 1.5rem 1.25rem 5.75rem;
 }
 
 @media (min-width: 768px) {
   .ws-main {
-    padding: 2rem 2rem 3rem;
+    padding: 1.75rem 2rem 3rem;
   }
 }
 
@@ -172,17 +361,19 @@
 
 .page-title-block h1 {
   margin: 0 0 0.25rem;
-  font-size: clamp(1.5rem, 2.8vw, 2rem);
+  font-size: clamp(1.5rem, 2.5vw, 1.9rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
   line-height: 1.15;
 }
 
-.quick-nav-grid {
+.overview-kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 0.875rem;
 }
 
-.quick-nav-card {
+.overview-kpi-card {
   background: var(--bg-surface);
   border: 1px solid var(--border-hairline);
   border-radius: 0.75rem;
@@ -192,19 +383,30 @@
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
+  transition: border-color 0.15s ease;
 }
 
-.quick-nav-card:hover {
+.overview-kpi-card:hover {
   border-color: var(--accent-teal);
 }
 
-.quick-nav-card span {
-  font-size: 0.875rem;
+.overview-kpi-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
   color: var(--ink-secondary);
 }
 
-.quick-nav-card strong {
+.overview-kpi-value {
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  letter-spacing: -0.02em;
+}
+
+.overview-kpi-sub {
+  font-size: 0.8125rem;
   color: var(--accent-teal);
+  font-weight: 600;
 }
 
 .ws-mobile-tabs {

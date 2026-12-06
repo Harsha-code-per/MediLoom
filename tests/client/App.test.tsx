@@ -30,7 +30,7 @@ describe('MediLoom App landing, router, and workspace integration', () => {
     await user.click(screen.getByRole('button', { name: 'EN' }));
     expect(document.documentElement.lang).toBe('en');
 
-    const [primaryCta] = screen.getAllByRole('link', { name: /Launch Supply Command/i });
+    const [primaryCta] = screen.getAllByRole('link', { name: /Open Supply Command/i });
     expect(primaryCta).toBeDefined();
     if (primaryCta) {
       await user.click(primaryCta);
@@ -38,6 +38,15 @@ describe('MediLoom App landing, router, and workspace integration', () => {
     await waitFor(() => {
       expect(window.location.pathname).toBe('/app/overview');
       expect(screen.getByRole('heading', { name: 'Decision Intelligence Brief' })).toBeVisible();
+    });
+
+    await user.click(screen.getByRole('link', { name: /Product Home/i }));
+    await waitFor(() => {
+      expect(window.location.pathname).toBe('/');
+    });
+    await user.click(screen.getByRole('link', { name: 'Redistribution' }));
+    await waitFor(() => {
+      expect(window.location.pathname).toBe('/app/redistribution');
     });
   });
 

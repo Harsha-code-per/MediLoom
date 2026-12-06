@@ -1,6 +1,6 @@
 /**
- * Navigation components (desktop collapsible sidebar and mobile fixed tab bar) for MediLoom.
- * Collaborators: src/client/config/nav.ts, src/client/components/layout/WorkspaceShell.tsx
+ * Collapsible Gemini-style hover-morph navigation sidebar for MediLoom's desktop workspace.
+ * Collaborators: src/client/config/nav.ts, BrandLogo.tsx, WorkspaceShell.tsx
  * Governs: ACCESSIBILITY.md › Keyboard Navigation and Landmarks
  */
 import type { JSX } from 'react';
@@ -8,14 +8,7 @@ import type { Locale } from '../../../shared/types/contracts.js';
 import { SHELL_COPY } from '../../config/labels.js';
 import { getNavLabel, WORKSPACE_NAV, type WorkspaceNavItem } from '../../config/nav.js';
 import type { AppRoute } from '../../lib/router.js';
-
-interface NavLinkProps {
-  readonly item: WorkspaceNavItem;
-  readonly active: boolean;
-  readonly collapsed: boolean;
-  readonly locale: Locale;
-  readonly onNavigate: (route: AppRoute) => void;
-}
+import { BrandLogo, HomeIcon, SidebarToggleIcon } from './BrandLogo.js';
 
 function SidebarNavItem({
   item,
@@ -23,13 +16,20 @@ function SidebarNavItem({
   collapsed,
   locale,
   onNavigate,
-}: NavLinkProps): JSX.Element {
+}: {
+  readonly item: WorkspaceNavItem;
+  readonly active: boolean;
+  readonly collapsed: boolean;
+  readonly locale: Locale;
+  readonly onNavigate: (route: AppRoute) => void;
+}): JSX.Element {
   const label = getNavLabel(item, locale);
   return (
     <a
       href={item.to}
       aria-current={active ? 'page' : undefined}
       aria-label={collapsed ? label : undefined}
+      title={collapsed ? label : undefined}
       className={active ? 'ws-nav-item ws-nav-item-active' : 'ws-nav-item'}
       onClick={(e) => {
         e.preventDefault();
@@ -44,6 +44,74 @@ function SidebarNavItem({
   );
 }
 
+function CollapsedHeaderToggle({ onExpand }: { readonly onExpand: () => void }): JSX.Element {
+  return (
+    <div className="ws-sidebar-top ws-sidebar-top-collapsed">
+      <button
+        type="button"
+        className="ws-rail-logo-toggle"
+        aria-label="Expand sidebar"
+        aria-expanded={false}
+        aria-controls="workspace-sidebar"
+        title="Expand sidebar"
+        onClick={onExpand}
+      >
+        <span className="ws-rail-logo-default">
+          <BrandLogo size={32} />
+        </span>
+        <span className="ws-rail-logo-hover">
+          <SidebarToggleIcon open />
+        </span>
+      </button>
+    </div>
+  );
+}
+
+function SidebarHeader({
+  brandTitle,
+  backToHome,
+  collapsed,
+  onToggleCollapse,
+  onNavigate,
+}: {
+  readonly brandTitle: string;
+  readonly backToHome: string;
+  readonly collapsed: boolean;
+  readonly onToggleCollapse: () => void;
+  readonly onNavigate: (route: AppRoute) => void;
+}): JSX.Element {
+  if (collapsed) {
+    return <CollapsedHeaderToggle onExpand={onToggleCollapse} />;
+  }
+  return (
+    <div className="ws-sidebar-top">
+      <a
+        href="/"
+        className="ws-brand-link"
+        title={backToHome}
+        onClick={(e) => {
+          e.preventDefault();
+          onNavigate('/');
+        }}
+      >
+        <BrandLogo size={30} />
+        <span className="ws-brand-text">{brandTitle}</span>
+      </a>
+      <button
+        type="button"
+        className="ws-collapse-btn"
+        aria-label="Collapse sidebar"
+        aria-expanded
+        aria-controls="workspace-sidebar"
+        title="Collapse sidebar"
+        onClick={onToggleCollapse}
+      >
+        <SidebarToggleIcon open={false} />
+      </button>
+    </div>
+  );
+}
+
 /** Props for collapsible desktop sidebar navigation. */
 export interface SidebarNavProps {
   readonly route: Exclude<AppRoute, '/'>;
@@ -54,47 +122,7 @@ export interface SidebarNavProps {
   readonly onToggleLocale: () => void;
 }
 
-function SidebarHeader({
-  brandTitle,
-  collapsed,
-  onToggleCollapse,
-  onNavigate,
-}: {
-  readonly brandTitle: string;
-  readonly collapsed: boolean;
-  readonly onToggleCollapse: () => void;
-  readonly onNavigate: (route: AppRoute) => void;
-}): JSX.Element {
-  return (
-    <div className="ws-sidebar-top">
-      <a
-        href="/"
-        className="ws-brand-link"
-        onClick={(e) => {
-          e.preventDefault();
-          onNavigate('/');
-        }}
-      >
-        <span className="brand-mark" aria-hidden="true">
-          ML
-        </span>
-        {!collapsed ? <span className="ws-brand-text">{brandTitle}</span> : null}
-      </a>
-      <button
-        type="button"
-        className="ws-collapse-btn"
-        aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-        aria-expanded={!collapsed}
-        aria-controls="workspace-sidebar"
-        onClick={onToggleCollapse}
-      >
-        {collapsed ? '»' : '«'}
-      </button>
-    </div>
-  );
-}
-
-/** Render collapsible desktop sidebar with brand link, module links, and language toggle. */
+/** Render collapsible desktop sidebar with hover-morph logo toggle, module links, and footer controls. */
 export function SidebarNav({
   route,
   locale,
@@ -111,6 +139,7 @@ export function SidebarNav({
     >
       <SidebarHeader
         brandTitle={copy.brandTitle}
+        backToHome={copy.backToHome}
         collapsed={collapsed}
         onToggleCollapse={onToggleCollapse}
         onNavigate={onNavigate}
@@ -128,51 +157,29 @@ export function SidebarNav({
         ))}
       </nav>
       <div className="ws-sidebar-foot">
+        <a
+          href="/"
+          className={collapsed ? 'ws-nav-item ws-nav-item-rail' : 'ws-nav-item'}
+          aria-label={collapsed ? copy.backToHome : undefined}
+          title={copy.backToHome}
+          onClick={(e) => {
+            e.preventDefault();
+            onNavigate('/');
+          }}
+        >
+          <HomeIcon />
+          {!collapsed ? <span>{copy.backToHome}</span> : null}
+        </a>
         <button
           type="button"
           className="ws-lang-btn"
           lang={locale === 'en' ? 'hi' : 'en'}
+          title={copy.switchLanguageLabel}
           onClick={onToggleLocale}
         >
           {collapsed ? copy.switchLanguageCompact : copy.switchLanguageLabel}
         </button>
       </div>
     </aside>
-  );
-}
-
-/** Render mobile bottom tab bar across all five workspace modules. */
-export function MobileTabBar({
-  route,
-  locale,
-  onNavigate,
-}: {
-  readonly route: Exclude<AppRoute, '/'>;
-  readonly locale: Locale;
-  readonly onNavigate: (route: AppRoute) => void;
-}): JSX.Element {
-  return (
-    <nav aria-label="Mobile workspace navigation" className="ws-mobile-tabs">
-      {WORKSPACE_NAV.map((item) => {
-        const active = item.to === route;
-        return (
-          <a
-            key={item.to}
-            href={item.to}
-            aria-current={active ? 'page' : undefined}
-            className={active ? 'ws-tab-link ws-tab-link-active' : 'ws-tab-link'}
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate(item.to);
-            }}
-          >
-            <svg viewBox="0 0 24 24" className="ws-tab-icon" aria-hidden="true">
-              <path d={item.iconPath} fill="currentColor" />
-            </svg>
-            <span>{getNavLabel(item, locale, true)}</span>
-          </a>
-        );
-      })}
-    </nav>
   );
 }

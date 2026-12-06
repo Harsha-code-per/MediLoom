@@ -1,5 +1,5 @@
 /**
- * Editorial proof band and footer CTA section for MediLoom's landing page.
+ * Editorial proof comparison band and quiet closing footer for MediLoom's landing page.
  * Collaborators: src/client/pages/LandingPage.tsx, src/client/config/labels.ts
  * Governs: PROBLEM_ALIGNMENT.md › Realistic Facility Example
  */
@@ -13,11 +13,11 @@ function ProofBarsSection(): JSX.Element {
       <div className="landing-container landing-proof-grid">
         <div>
           <h2 id="proof-heading" className="landing-section-title">
-            Visibility beats emergency airlifts.
+            Inter-facility visibility replaces emergency procurement.
           </h2>
           <p className="landing-proof-copy">
-            Built for hospital pharmacy leads, rural PHC officers, and district cold-chain teams.
-            Each supply-chain workflow lives in its own focused workspace module.
+            Designed for hospital pharmacy leads, rural primary health center officers, and district
+            cold-chain coordinators. Each workflow lives in a dedicated module inside the workbench.
           </p>
         </div>
         <div
@@ -26,18 +26,22 @@ function ProofBarsSection(): JSX.Element {
           aria-label="Facility A runway rises from 4 days to 14.4 days after redistribution"
         >
           <div className="proof-bar-row">
-            <span>Without MediLoom (Facility A)</span>
+            <div className="proof-bar-head">
+              <span>Facility A without network visibility</span>
+              <strong>4.0 days to stockout</strong>
+            </div>
             <div className="proof-bar-track">
               <div className="proof-bar-fill proof-bar-risk" />
             </div>
-            <strong>4.0d stockout</strong>
           </div>
           <div className="proof-bar-row">
-            <span>After FEFO Redistribution</span>
+            <div className="proof-bar-head">
+              <span>After FEFO hub-to-clinic transfer (+13 units)</span>
+              <strong>14.4 days stabilized</strong>
+            </div>
             <div className="proof-bar-track">
               <div className="proof-bar-fill proof-bar-safe" />
             </div>
-            <strong>14.4d stabilized</strong>
           </div>
         </div>
       </div>
@@ -45,7 +49,7 @@ function ProofBarsSection(): JSX.Element {
   );
 }
 
-/** Render comparative stockout runway proof band and closing call to action. */
+/** Render quantitative runway impact comparison and product footer. */
 export function LandingProofFooter({
   copy,
   onNavigate,
@@ -57,22 +61,25 @@ export function LandingProofFooter({
     <>
       <ProofBarsSection />
       <footer className="landing-footer landing-container">
-        <p className="landing-footer-headline">
-          Start preventing stockouts.{' '}
+        <div className="landing-footer-row">
+          <div>
+            <p className="landing-footer-headline">Prevent stockouts before shelves empty.</p>
+            <p className="landing-footer-meta">
+              Deterministic supply engines paired with grounded Gemini 2.5 narratives. No patient
+              data stored.
+            </p>
+          </div>
           <a
             href="/app/overview"
-            className="landing-inline-cta"
+            className="landing-primary-btn"
             onClick={(e) => {
               e.preventDefault();
               onNavigate('/app/overview');
             }}
           >
-            {copy.heroCta} →
+            {copy.heroCta}
           </a>
-        </p>
-        <p className="landing-footer-meta">
-          Deterministic supply engines + grounded Gemini 2.5 narratives. No patient data stored.
-        </p>
+        </div>
       </footer>
     </>
   );

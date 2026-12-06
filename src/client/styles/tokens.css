@@ -1,25 +1,26 @@
-/* MediLoom Design Tokens — Deep Surgical Teal, Warm Clinical Paper, Citron Highlight */
+/* MediLoom Design Tokens — Surgical Emerald, Mineral Slate Canvas, Crisp Instrument Contrast */
 :root {
-  --bg-paper: #f7f5f0;
+  --bg-paper: #f4f7f8;
   --bg-surface: #ffffff;
-  --bg-subtle: #ede9e0;
-  --bg-sidebar: #ebe7dd;
-  --bg-sidebar-hover: #dfd9cc;
+  --bg-subtle: #e7eef0;
+  --bg-sidebar: #edf2f4;
+  --bg-sidebar-hover: #dfe7eb;
   --ink-primary: #0f172a;
-  --ink-secondary: #334155;
-  --border-hairline: #cbd5e1;
-  --accent-teal: #0a4d4e;
-  --accent-teal-hover: #073839;
-  --accent-soft: #e0f2ef;
-  --highlight-citron: #d9f36b;
-  --highlight-ink: #0f172a;
+  --ink-secondary: #475569;
+  --border-hairline: #d6e0e4;
+  --accent-teal: #0b4f4a;
+  --accent-teal-hover: #083a36;
+  --accent-soft: #e6f4f1;
+  --accent-mint: #0d9488;
+  --highlight-citron: #5eead4;
+  --highlight-ink: #062c29;
   --status-critical: #b91c1c;
   --status-critical-bg: #fef2f2;
   --status-warning: #92400e;
   --status-warning-bg: #fffbeb;
-  --status-healthy: #166534;
-  --status-healthy-bg: #f0fdf4;
-  --focus-ring: #0f172a;
+  --status-healthy: #0f766e;
+  --status-healthy-bg: #f0fdfa;
+  --focus-ring: #0b4f4a;
   --font-sans: 'Noto Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }

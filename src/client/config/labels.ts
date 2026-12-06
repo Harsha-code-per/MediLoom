@@ -70,7 +70,7 @@ const COPY_EN: UiCopy = {
   heroHighlight: 'before patients arrive to empty shelves.',
   heroSubhead:
     'MediLoom forecasts daily burn across connected clinics, rescues near-expiry surplus before it spoils, and generates safe inter-facility transfers and net orders.',
-  heroCta: 'Launch Supply Command',
+  heroCta: 'Open Supply Command',
   howTitle: 'How MediLoom decides',
   roleLegend: 'Operational Role',
   scenarioLegend: 'Supply Context',
@@ -92,7 +92,7 @@ const COPY_EN: UiCopy = {
   exportManifestLabel: 'Export Manifest',
   sourceGemini: 'Gemini 2.5 Grounded Brief',
   sourceFallback: 'Deterministic Engine Brief',
-  backToHome: 'Overview Landing',
+  backToHome: 'Product Home',
   roleNames: {
     hospital_pharmacist: 'Hospital Pharmacy Lead',
     rural_phc_officer: 'Rural PHC Officer',

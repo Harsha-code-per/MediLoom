@@ -29,7 +29,7 @@ test.describe('MediLoom multi-page landing & clinical workspace', () => {
     await assertNoOverflowAndAccessible(page);
 
     // Enter multi-page workspace at /app/overview
-    await page.getByRole('link', { name: 'Launch Supply Command →' }).first().click();
+    await page.locator('.landing-primary-btn').first().click();
     await expect(page).toHaveURL(/\/app\/overview$/);
     await expect(page.getByRole('heading', { name: 'Decision Intelligence Brief' })).toBeVisible();
 

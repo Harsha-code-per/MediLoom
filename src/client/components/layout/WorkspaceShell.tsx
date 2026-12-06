@@ -1,14 +1,16 @@
 /**
- * Multi-page product workspace shell with collapsible desktop sidebar and mobile bottom tab bar.
- * Moves focus to the main region on route change for accessible screen-reader navigation.
- * Collaborators: src/client/config/nav.ts, src/client/lib/router.ts
+ * Multi-page product workspace shell with Gemini-style rail, unified topbar, and focus management.
+ * Collaborators: WorkspaceNav.tsx, BrandLogo.tsx, src/client/config/nav.ts
  * Governs: ACCESSIBILITY.md › Landmarks and Focus Management
  */
 import { useEffect, useRef, useState, type JSX, type ReactNode } from 'react';
 import type { Locale } from '../../../shared/types/contracts.js';
 import { SHELL_COPY } from '../../config/labels.js';
+import { getNavLabel, WORKSPACE_NAV } from '../../config/nav.js';
 import type { AppRoute } from '../../lib/router.js';
-import { MobileTabBar, SidebarNav } from './WorkspaceNav.js';
+import { BrandLogo } from './BrandLogo.js';
+import { MobileTabBar } from './MobileTabBar.js';
+import { SidebarNav } from './WorkspaceNav.js';
 
 /** Props for WorkspaceShell layout wrapper. */
 export interface WorkspaceShellProps {
@@ -20,43 +22,64 @@ export interface WorkspaceShellProps {
   readonly children: ReactNode;
 }
 
-function MobileTopbar({
+function resolveBreadcrumbLabel(route: Exclude<AppRoute, '/'>, locale: Locale): string {
+  for (const item of WORKSPACE_NAV) {
+    if (item.to === route) {
+      return getNavLabel(item, locale);
+    }
+  }
+  return '';
+}
+
+function WorkspaceTopbar({
+  route,
+  locale,
   brandTitle,
   engineStatusText,
-  locale,
   switchLanguageCompact,
   onNavigate,
   onToggleLocale,
 }: {
+  readonly route: Exclude<AppRoute, '/'>;
+  readonly locale: Locale;
   readonly brandTitle: string;
   readonly engineStatusText: string;
-  readonly locale: Locale;
   readonly switchLanguageCompact: string;
   readonly onNavigate: (route: AppRoute) => void;
   readonly onToggleLocale: () => void;
 }): JSX.Element {
+  const moduleLabel = resolveBreadcrumbLabel(route, locale);
+
   return (
-    <header className="ws-mobile-topbar">
-      <a
-        href="/"
-        className="ws-brand-link"
-        onClick={(e) => {
-          e.preventDefault();
-          onNavigate('/');
-        }}
-      >
-        <span className="brand-mark" aria-hidden="true">
-          ML
-        </span>
-        <span className="ws-brand-text">{brandTitle}</span>
-      </a>
+    <header className="ws-topbar">
+      <div className="ws-topbar-left">
+        <a
+          href="/"
+          className="ws-topbar-mobile-brand"
+          onClick={(e) => {
+            e.preventDefault();
+            onNavigate('/');
+          }}
+        >
+          <BrandLogo size={26} />
+          <span className="ws-brand-text">{brandTitle}</span>
+        </a>
+        <div className="ws-breadcrumb" aria-label="Current workspace module">
+          <span className="ws-crumb-root">{brandTitle}</span>
+          <span className="ws-crumb-sep" aria-hidden="true">
+            /
+          </span>
+          <span className="ws-crumb-current">{moduleLabel}</span>
+        </div>
+      </div>
       <div className="ws-topbar-right">
-        <span className="status-pill" role="status" aria-live="polite">
-          {engineStatusText}
+        <span className="ws-live-badge" role="status" aria-live="polite">
+          <span className="ws-live-dot" aria-hidden="true" />
+          <span>{engineStatusText}</span>
         </span>
         <button
           type="button"
-          className="locale-button"
+          className="ws-mobile-lang-btn"
           lang={locale === 'en' ? 'hi' : 'en'}
           onClick={onToggleLocale}
         >
@@ -106,10 +129,11 @@ export function WorkspaceShell({
         onToggleLocale={onToggleLocale}
       />
       <div className="ws-content-col">
-        <MobileTopbar
+        <WorkspaceTopbar
+          route={route}
+          locale={locale}
           brandTitle={copy.brandTitle}
           engineStatusText={engineStatusText}
-          locale={locale}
           switchLanguageCompact={copy.switchLanguageCompact}
           onNavigate={onNavigate}
           onToggleLocale={onToggleLocale}

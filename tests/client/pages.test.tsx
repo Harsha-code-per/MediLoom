@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NetworkGraphSvg } from '../../src/client/components/redistribution/NetworkGraphSvg.js';
+import { RunwayChartSvg } from '../../src/client/components/stockout/RunwayChartSvg.js';
 import { SupplyWorkbench } from '../../src/client/components/workbench/SupplyWorkbench.js';
 import { stubWorkspaceFetch } from './fixtures.js';
 
@@ -74,5 +75,7 @@ describe('SupplyWorkbench dedicated module pages', () => {
 
     const { container } = render(<NetworkGraphSvg transfers={[]} />);
     expect(container.firstChild).toBeNull();
+    const { container: emptyChart } = render(<RunwayChartSvg locale="en" stockouts={[]} />);
+    expect(emptyChart.querySelector('polyline')).toBeNull();
   });
 });

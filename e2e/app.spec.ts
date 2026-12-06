@@ -26,6 +26,13 @@ test.describe('MediLoom multi-page landing & clinical workspace', () => {
 
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const howBox = await page.locator('#how-heading').boundingBox();
+    const view = page.viewportSize();
+    if (howBox && view) {
+      expect(howBox.y).toBeGreaterThanOrEqual(view.height - 2);
+    }
+    await page.getByRole('button', { name: 'Simulate FEFO rescue' }).click();
+    await expect(page.getByText('14.4d stabilized')).toBeVisible();
     await assertNoOverflowAndAccessible(page);
 
     // Enter multi-page workspace at /app/overview

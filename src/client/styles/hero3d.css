@@ -1,0 +1,205 @@
+/* 3D Perspective Stage, Layered HUD Depth & Scroll Indicator Styles */
+.stage-perspective-wrap {
+  perspective: 1200px;
+  padding: 0.5rem 0;
+}
+
+.stage-3d-plane {
+  position: relative;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 1.125rem;
+  padding: 1.125rem;
+  box-shadow:
+    0 24px 48px -22px rgba(15, 23, 42, 0.22),
+    0 4px 12px -4px rgba(11, 79, 74, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  transform-style: preserve-3d;
+}
+
+@media (min-width: 960px) {
+  .stage-3d-plane {
+    transform: rotateX(7deg) rotateY(-9deg);
+    will-change: transform;
+  }
+}
+
+.stage-plane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  transform: translateZ(18px);
+}
+
+.stage-plane-title {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.stage-sim-btn {
+  min-height: 40px;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--accent-teal);
+  background: var(--accent-soft);
+  color: var(--accent-teal);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.stage-sim-btn-active,
+.stage-sim-btn:hover {
+  background: var(--accent-teal);
+  color: #ffffff;
+}
+
+.stage-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  transform: translateZ(10px);
+}
+
+.stage-arc-track {
+  stroke: #cbd5e1;
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+}
+
+.stage-arc-pulse {
+  stroke: var(--accent-mint);
+  stroke-width: 3;
+  stroke-dasharray: 10 6;
+}
+
+.stage-arc-secondary {
+  stroke: #94a3b8;
+  stroke-width: 1.5;
+  stroke-dasharray: 3 4;
+}
+
+.stage-pillar {
+  transition:
+    y 0.35s ease,
+    height 0.35s ease,
+    fill 0.35s ease;
+}
+
+.stage-pillar-hub {
+  fill: var(--accent-teal);
+}
+
+.stage-pillar-phc {
+  fill: #475569;
+}
+
+.stage-pillar-risk {
+  fill: var(--status-critical);
+}
+
+.stage-pillar-safe {
+  fill: var(--accent-mint);
+}
+
+.stage-node-beacon {
+  fill: var(--accent-teal);
+  stroke: #ffffff;
+  stroke-width: 2;
+}
+
+.stage-svg-label {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--ink-primary);
+  font-family: var(--font-mono);
+}
+
+.stage-svg-transfer {
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--accent-teal);
+  font-family: var(--font-mono);
+}
+
+.stage-hud-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.625rem;
+  transform-style: preserve-3d;
+}
+
+@media (min-width: 520px) {
+  .stage-hud-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.stage-hud-card {
+  border-radius: 0.75rem;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  transform: translateZ(34px);
+  box-shadow: 0 12px 24px -14px rgba(15, 23, 42, 0.25);
+}
+
+.stage-hud-risk {
+  background: var(--status-critical-bg);
+  border-color: rgba(185, 28, 28, 0.28);
+}
+
+.stage-hud-safe {
+  background: var(--status-healthy-bg);
+  border-color: rgba(15, 118, 110, 0.32);
+}
+
+.stage-hud-hub {
+  background: var(--bg-paper);
+}
+
+.stage-hud-kicker {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.stage-hud-card strong {
+  font-size: 0.9375rem;
+  font-family: var(--font-mono);
+}
+
+.stage-hud-card small {
+  font-size: 0.75rem;
+  color: var(--ink-secondary);
+}
+
+.landing-scroll-cue {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 1.75rem;
+  padding: 0.45rem 0.9rem;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  align-self: center;
+}
+
+.landing-scroll-cue:hover {
+  border-color: var(--accent-teal);
+  color: var(--accent-teal);
+}

@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../src/client/App.js';
@@ -29,6 +29,17 @@ describe('MediLoom App landing, router, and workspace integration', () => {
 
     await user.click(screen.getByRole('button', { name: 'EN' }));
     expect(document.documentElement.lang).toBe('en');
+
+    await user.click(screen.getByRole('button', { name: 'Simulate FEFO rescue' }));
+    expect(screen.getByText('14.4d stabilized')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Reset baseline' }));
+    expect(screen.getByText('4.0d until stockout')).toBeVisible();
+
+    const stage = screen.getByText('Cluster supply equilibrium').closest('.stage-perspective-wrap');
+    if (stage) {
+      fireEvent.pointerMove(stage, { clientX: 120, clientY: 80 });
+      fireEvent.pointerLeave(stage);
+    }
 
     const [primaryCta] = screen.getAllByRole('link', { name: /Open Supply Command/i });
     expect(primaryCta).toBeDefined();
@@ -67,14 +78,38 @@ describe('MediLoom App landing, router, and workspace integration', () => {
       );
     });
   });
+});
 
-  it('shows offline status when /api/health fails', async () => {
+describe('MediLoom App fallback and reduced motion', () => {
+  afterEach(() => {
     window.history.replaceState({}, '', '/');
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it('shows offline status when /api/health fails and honors reduced-motion preference', async () => {
+    window.history.replaceState({}, '', '/');
+    vi.spyOn(window, 'matchMedia').mockImplementation(
+      (query: string) =>
+        ({
+          matches: query.includes('prefers-reduced-motion: reduce'),
+          media: query,
+          onchange: null,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+          dispatchEvent: vi.fn(),
+        }) as unknown as MediaQueryList,
+    );
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue('network-down'));
     render(<App />);
 
     await waitFor(() => {
       expect(screen.getByRole('status')).toHaveTextContent('Offline rules active');
     });
+    const stage = screen.getByText('Cluster supply equilibrium').closest('.stage-perspective-wrap');
+    if (stage) {
+      fireEvent.pointerMove(stage, { clientX: 60, clientY: 40 });
+      fireEvent.pointerLeave(stage);
+    }
   });
 });

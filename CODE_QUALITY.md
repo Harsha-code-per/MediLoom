@@ -28,11 +28,11 @@
 
 | Metric                     | Measured Result                                           | Verification Command                 |
 | -------------------------- | --------------------------------------------------------- | ------------------------------------ |
-| Source files / LOC         | 88 files, 5,312 LOC (avg 60.4, max 195)                   | `repo-metrics.py .`                  |
-| Module headers / JSDoc     | 100% file headers, 1.53 JSDoc per export                  | `repo-metrics.py .`                  |
+| Source files / LOC         | 89 files, 5,508 LOC (avg 61.9, max 197)                   | `repo-metrics.py .`                  |
+| Module headers / JSDoc     | 100% file headers, 1.52 JSDoc per export                  | `repo-metrics.py .`                  |
 | Type & lint hygiene        | 0 `any`, 0 `eslint-disable`, 0 errors, 0 warnings         | `npm run lint` & `npm run typecheck` |
-| Test coverage              | 96.71% lines, 96.52% functions, 90.3% branches            | `npm run test:coverage`              |
-| Structural & craft audit   | 0 findings across 90 source files and 14 test files       | `npm run audit:cq`                   |
+| Test coverage              | 96.75% lines, 96.73% functions, 90.35% branches           | `npm run test:coverage`              |
+| Structural & craft audit   | 0 findings across 91 source files and 14 test files       | `npm run audit:cq`                   |
 | Production vulnerabilities | 0 known vulnerabilities                                   | `npm audit --omit=dev`               |
 | E2E & WCAG 2.2 AA          | Desktop Chrome + Pixel 7 mobile passed (0 axe violations) | `npm run test:e2e`                   |
-| Repository size & branch   | 1.42 MiB git objects, single `main` branch                | `git count-objects -vH`              |
+| Repository size & branch   | 1.89 MiB git objects, single `main` branch                | `git count-objects -vH`              |

@@ -13,6 +13,7 @@ import { App } from './App.js';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/landing.css';
+import './styles/hero3d.css';
 import './styles/workspace.css';
 
 const rootEl = document.getElementById('root');

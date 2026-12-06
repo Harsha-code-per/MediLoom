@@ -9,7 +9,9 @@ import { Hono } from 'hono';
 import { compress } from 'hono/compress';
 import { HTTP_STATUS } from './config/http.js';
 import { LIMITS } from './config/limits.js';
+import { createExpiryRoutes } from './features/expiry/routes.js';
 import { createHealthRoutes, type HealthRouteDeps } from './features/health/routes.js';
+import { createStockoutRoutes } from './features/stockout/routes.js';
 import { AppError } from './lib/errors.js';
 import type { Logger } from './lib/logger.js';
 import { createErrorHandler } from './middleware/error-handler.js';
@@ -36,6 +38,8 @@ export function createApp(deps: AppDeps): Hono {
   app.use('/api/*', rateLimiter());
   app.use('/api/*', sameOriginGuard(deps.allowedOrigins));
   app.route('/api/health', createHealthRoutes(deps.health));
+  app.route('/api/stockout', createStockoutRoutes(deps.logger));
+  app.route('/api/expiry', createExpiryRoutes(deps.logger));
 
   app.all('/api/*', () => {
     throw new AppError(HTTP_STATUS.NOT_FOUND, 'NOT_FOUND', 'API endpoint not found.');

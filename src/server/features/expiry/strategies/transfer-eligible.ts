@@ -4,9 +4,8 @@
  * Collaborators: src/server/config/domain-rules.ts
  * Governs: PROBLEM_ALIGNMENT.md › Smart Resource Redistribution
  */
+import { DOMAIN_CONSTANTS } from '../../../config/domain-rules.js';
 import type { ExpiryRuleStrategy } from './types.js';
-
-const MIN_SHELF_LIFE_MARGIN_DAYS = 2;
 
 /** Triggers when excess stock can safely reach a high-demand facility before expiration. */
 export const transferEligibleStrategy: ExpiryRuleStrategy = {
@@ -15,5 +14,5 @@ export const transferEligibleStrategy: ExpiryRuleStrategy = {
   actionHint: 'Redistribute at-risk surplus to deficit facilities before shelf-life loss.',
   applies: ({ record, context, atRiskExpiryUnits }) =>
     atRiskExpiryUnits > 0 &&
-    record.daysToExpiry > context.transitDaysBaseline + MIN_SHELF_LIFE_MARGIN_DAYS,
+    record.daysToExpiry > context.transitDaysBaseline + DOMAIN_CONSTANTS.MIN_SHELF_LIFE_MARGIN_DAYS,
 };

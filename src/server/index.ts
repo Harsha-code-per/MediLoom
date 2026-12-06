@@ -8,14 +8,17 @@ import { serve } from '@hono/node-server';
 import { createApp } from './app.js';
 import { parseEnv } from './config/env.js';
 import { createLogger } from './lib/logger.js';
+import { InMemoryTransferRepository } from './services/repository/memory-repo.js';
 
 const env = parseEnv(process.env);
 const logger = createLogger(env.LOG_LEVEL);
+const transferRepository = new InMemoryTransferRepository();
 
 const app = createApp({
   logger,
   allowedOrigins: env.ALLOWED_ORIGINS,
   serveClient: env.NODE_ENV === 'production',
+  transferRepository,
   health: {
     aiConfigured: Boolean(env.GEMINI_API_KEY),
     persistence: env.FIRESTORE_PROJECT_ID ? 'firestore' : 'memory',

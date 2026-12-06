@@ -71,6 +71,11 @@ export const DOMAIN_CONSTANTS = {
   SURGE_RATE_THRESHOLD: 1.2,
   PRECISION_FACTOR: 10,
   BURN_PRECISION: 100,
+  MIN_SHELF_LIFE_MARGIN_DAYS: 2,
+  MAX_COLD_CHAIN_TRANSIT_DAYS: 2,
+  RURAL_EXTRA_TRANSIT_DAYS: 1,
+  RECIPIENT_TARGET_EXTRA_DAYS: 7,
+  DONOR_MIN_EXCESS_UNITS: 5,
 } as const;
 
 /** Compute effective operational context multipliers from user role and scenario. */

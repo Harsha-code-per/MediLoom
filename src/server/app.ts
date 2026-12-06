@@ -11,6 +11,8 @@ import { HTTP_STATUS } from './config/http.js';
 import { LIMITS } from './config/limits.js';
 import { createExpiryRoutes } from './features/expiry/routes.js';
 import { createHealthRoutes, type HealthRouteDeps } from './features/health/routes.js';
+import { createProcurementRoutes } from './features/procurement/routes.js';
+import { createRedistributionRoutes } from './features/redistribution/routes.js';
 import { createStockoutRoutes } from './features/stockout/routes.js';
 import { AppError } from './lib/errors.js';
 import type { Logger } from './lib/logger.js';
@@ -18,44 +20,60 @@ import { createErrorHandler } from './middleware/error-handler.js';
 import { rateLimiter } from './middleware/rate-limit.js';
 import { sameOriginGuard } from './middleware/same-origin.js';
 import { securityHeaders } from './middleware/security-headers.js';
+import type { TransferRepository } from './types/ports.js';
 
 /** Dependencies injected into createApp from the composition root or test suite. */
 export interface AppDeps {
   readonly logger: Logger;
   readonly allowedOrigins: string;
   readonly health: HealthRouteDeps;
+  readonly transferRepository?: TransferRepository;
   readonly serveClient?: boolean;
 }
 
-/** Construct the configured Hono application with all middleware and routes. */
-export function createApp(deps: AppDeps): Hono {
-  const app = new Hono();
-
-  app.onError(createErrorHandler(deps.logger));
-  app.use('*', compress());
-  app.use('*', securityHeaders());
-
+function mountApiRoutes(app: Hono, deps: AppDeps): void {
   app.use('/api/*', rateLimiter());
   app.use('/api/*', sameOriginGuard(deps.allowedOrigins));
   app.route('/api/health', createHealthRoutes(deps.health));
   app.route('/api/stockout', createStockoutRoutes(deps.logger));
   app.route('/api/expiry', createExpiryRoutes(deps.logger));
-
+  app.route('/api/procurement', createProcurementRoutes(deps.logger));
+  if (deps.transferRepository) {
+    app.route(
+      '/api/redistribution',
+      createRedistributionRoutes({
+        logger: deps.logger,
+        repository: deps.transferRepository,
+        clock: deps.health.clock,
+      }),
+    );
+  }
   app.all('/api/*', () => {
     throw new AppError(HTTP_STATUS.NOT_FOUND, 'NOT_FOUND', 'API endpoint not found.');
   });
+}
 
+function mountStaticClient(app: Hono): void {
+  app.use('/assets/*', async (c, next) => {
+    await next();
+    c.header(
+      'Cache-Control',
+      `public, max-age=${String(LIMITS.STATIC_MAX_AGE_SECONDS)}, immutable`,
+    );
+  });
+  app.use('*', serveStatic({ root: './dist/client' }));
+  app.get('*', serveStatic({ path: './dist/client/index.html' }));
+}
+
+/** Construct the configured Hono application with all middleware and routes. */
+export function createApp(deps: AppDeps): Hono {
+  const app = new Hono();
+  app.onError(createErrorHandler(deps.logger));
+  app.use('*', compress());
+  app.use('*', securityHeaders());
+  mountApiRoutes(app, deps);
   if (deps.serveClient) {
-    app.use('/assets/*', async (c, next) => {
-      await next();
-      c.header(
-        'Cache-Control',
-        `public, max-age=${String(LIMITS.STATIC_MAX_AGE_SECONDS)}, immutable`,
-      );
-    });
-    app.use('*', serveStatic({ root: './dist/client' }));
-    app.get('*', serveStatic({ path: './dist/client/index.html' }));
+    mountStaticClient(app);
   }
-
   return app;
 }

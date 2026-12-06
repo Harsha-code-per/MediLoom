@@ -1,6 +1,6 @@
 /**
  * Editable clinical inventory table pairing numeric stock controls with semantic meter indicators.
- * Allows staff to simulate live stock changes and observe immediate forecast recalculations.
+ * Renders responsive mobile cards with explicit data-label headings and desktop column layout.
  * Collaborators: src/shared/types/plan-contracts.ts, src/client/config/labels.ts
  * Governs: ACCESSIBILITY.md › Semantic Tables & Never Color Alone
  */
@@ -32,9 +32,9 @@ function InventoryRow({
   const inputId = `units-${row.facilityId}-${row.medicineId}`;
   return (
     <tr>
-      <td>{row.facilityName}</td>
-      <td>{row.medicineName}</td>
-      <td>
+      <td data-label="Facility">{row.facilityName}</td>
+      <td data-label="Medicine">{row.medicineName}</td>
+      <td data-label="On-Hand Units">
         <label htmlFor={inputId} className="sr-only">
           Units for {row.facilityName} {row.medicineName}
         </label>
@@ -50,8 +50,10 @@ function InventoryRow({
           }}
         />
       </td>
-      <td className="mono-cell">{row.adjustedDailyBurn}/d</td>
-      <td>
+      <td data-label="Daily Burn" className="mono-cell">
+        {row.adjustedDailyBurn}/d
+      </td>
+      <td data-label="Cover Runway">
         <div className="meter-cell">
           <meter
             min={0}
@@ -66,7 +68,7 @@ function InventoryRow({
           <span className="mono-cell">{row.daysOfCover}d</span>
         </div>
       </td>
-      <td>
+      <td data-label="Status">
         <span className={`severity-badge severity-${row.severity}`}>
           {SEVERITY_LABEL[row.severity]}
         </span>

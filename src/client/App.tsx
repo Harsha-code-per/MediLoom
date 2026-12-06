@@ -1,16 +1,16 @@
 /**
- * Root React component pairing the Supply Equilibrium Hero with the code-split Supply Workbench.
- * Manages top-level health readiness, locale switching, and smooth focus handoff to results.
- * Collaborators: src/client/components/layout/HeroEquilibrium.tsx, SupplyWorkbench.tsx
- * Governs: ACCESSIBILITY.md › Focus Management, EFFICIENCY.md › Route Code-Splitting
+ * Root React component separating the editorial Landing Page (/) from the lazy-loaded product (/app/*).
+ * Keeps initial landing payload minimal while sharing locale and engine readiness across routes.
+ * Collaborators: src/client/pages/LandingPage.tsx, SupplyWorkbench.tsx, src/client/lib/router.ts
+ * Governs: EFFICIENCY.md › Route Code-Splitting, ACCESSIBILITY.md › Landmarks
  */
-import { lazy, Suspense, useEffect, useRef, useState, type JSX } from 'react';
+import { lazy, Suspense, useEffect, useState, type JSX } from 'react';
 import type { HealthResponse } from '../shared/types/contracts.js';
-import { AppShell } from './components/layout/AppShell.js';
-import { HeroEquilibrium } from './components/layout/HeroEquilibrium.js';
 import { SHELL_COPY, type UiCopy } from './config/labels.js';
 import { useLocale } from './hooks/use-locale.js';
 import { fetchHealthStatus } from './lib/api-client.js';
+import { useAppRoute } from './lib/router.js';
+import { LandingPage } from './pages/LandingPage.js';
 import type { AsyncState } from './types/ui-state.js';
 
 const LazyWorkbench = lazy(() =>
@@ -29,20 +29,18 @@ function resolveStatusText(health: AsyncState<HealthResponse>, copy: UiCopy): st
   return copy.statusChecking;
 }
 
-/** Root MediLoom application component. */
+/** Root MediLoom application component routing between landing and workspace modules. */
 export function App(): JSX.Element {
   const { locale, toggleLocale } = useLocale('en');
+  const { route, navigate } = useAppRoute();
   const [health, setHealth] = useState<AsyncState<HealthResponse>>({ status: 'loading' });
-  const verdictHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const copy = SHELL_COPY[locale];
 
   useEffect(() => {
     let active = true;
     fetchHealthStatus()
       .then((data) => {
-        if (active) {
-          setHealth({ status: 'ready', data });
-        }
+        if (active) setHealth({ status: 'ready', data });
       })
       .catch((err: unknown) => {
         if (active) {
@@ -59,18 +57,26 @@ export function App(): JSX.Element {
 
   const statusText = resolveStatusText(health, copy);
 
-  return (
-    <AppShell locale={locale} onToggleLocale={toggleLocale}>
-      <HeroEquilibrium
+  if (route === '/') {
+    return (
+      <LandingPage
         locale={locale}
         engineStatusText={statusText}
-        onJumpToWorkbench={() => {
-          verdictHeadingRef.current?.focus();
-        }}
+        onToggleLocale={toggleLocale}
+        onNavigate={navigate}
       />
-      <Suspense fallback={<p className="panel">Loading supply workbench...</p>}>
-        <LazyWorkbench locale={locale} verdictHeadingRef={verdictHeadingRef} />
-      </Suspense>
-    </AppShell>
+    );
+  }
+
+  return (
+    <Suspense fallback={<p className="panel">Loading workspace...</p>}>
+      <LazyWorkbench
+        route={route}
+        locale={locale}
+        engineStatusText={statusText}
+        onToggleLocale={toggleLocale}
+        onNavigate={navigate}
+      />
+    </Suspense>
   );
 }

@@ -55,7 +55,7 @@ export function ProcurementTable({ locale, procurement }: ProcurementTableProps)
                 <td data-label="Order Qty" className="mono-cell">
                   <strong>{order.recommendedOrderUnits}</strong>
                 </td>
-                <td data-label="Est. Cost" className="mono-cell">
+                <td data-label="Est. Cost" className="mono-cell currency-cell">
                   INR {order.estimatedCostInr.toLocaleString('en-IN')}
                 </td>
               </tr>

@@ -1,8 +1,19 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
-test.describe('MediLoom live clinical workbench', () => {
-  test('renders full workbench, switches context, runs ward triage, and passes WCAG 2.2 AA', async ({
+const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
+
+async function assertNoOverflowAndAccessible(page: Page): Promise<void> {
+  const hasOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth,
+  );
+  expect(hasOverflow).toBe(false);
+  const axeResult = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+  expect(axeResult.violations).toEqual([]);
+}
+
+test.describe('MediLoom multi-page landing & clinical workspace', () => {
+  test('walks landing to all 5 feature pages, toggles Hindi, and passes WCAG 2.2 AA', async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -15,50 +26,54 @@ test.describe('MediLoom live clinical workbench', () => {
 
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await assertNoOverflowAndAccessible(page);
+
+    // Enter multi-page workspace at /app/overview
+    await page.getByRole('link', { name: 'Launch Supply Command →' }).first().click();
+    await expect(page).toHaveURL(/\/app\/overview$/);
     await expect(page.getByRole('heading', { name: 'Decision Intelligence Brief' })).toBeVisible();
 
-    const overflowBefore = await page.evaluate(
-      () => document.documentElement.scrollWidth > window.innerWidth,
-    );
-    expect(overflowBefore).toBe(false);
-
-    // Keyboard & context flow: switch scenario to Outbreak Surge and test Ward Alert validation
     await page.getByRole('radio', { name: 'Outbreak Surge (+40%)' }).click();
     await page.getByRole('button', { name: 'Apply Alert Context' }).click();
     await expect(page.getByRole('alert')).toBeVisible();
-
     await page.getByRole('button', { name: 'Try dengue flood alert' }).click();
     await page.getByRole('button', { name: 'Apply Alert Context' }).click();
-    await expect(page.getByText(/Classified alert as monsoon_disruption/i)).toBeVisible();
+    await expect(page.getByText(/Classified alert as/i)).toBeVisible();
 
-    // Approve first transfer proposal
+    // Visit dedicated pages via visible desktop sidebar or mobile bottom tabs
+    await page.locator('nav a[href="/app/stockout"]:visible').first().click();
+    await expect(
+      page.getByRole('heading', { name: '14-Day Stockout Runway Forecast' }),
+    ).toBeVisible();
+
+    await page.locator('nav a[href="/app/expiry"]:visible').first().click();
+    await expect(
+      page.getByRole('heading', { name: 'FEFO Expiry Wastage Intelligence' }),
+    ).toBeVisible();
+
+    await page.locator('nav a[href="/app/redistribution"]:visible').first().click();
+    await expect(page.getByRole('button', { name: 'Approve Transfer' }).first()).toBeVisible();
     await page.getByRole('button', { name: 'Approve Transfer' }).first().click();
     await expect(page.getByRole('button', { name: 'Mark Dispatched' }).first()).toBeVisible();
 
-    const axeEn = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-    expect(axeEn.violations).toEqual([]);
+    await page.locator('nav a[href="/app/procurement"]:visible').first().click();
+    await expect(page.getByRole('heading', { name: 'Net Procurement Schedule' })).toBeVisible();
+    await assertNoOverflowAndAccessible(page);
 
-    // Switch to Hindi and re-check accessibility & overflow
-    await page.getByRole('button', { name: 'हिन्दी में देखें' }).click();
+    // Switch to Hindi and re-check layout + accessibility
+    await page.locator('button[lang="hi"]:visible').first().click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'hi');
-
-    const overflowAfter = await page.evaluate(
-      () => document.documentElement.scrollWidth > window.innerWidth,
-    );
-    expect(overflowAfter).toBe(false);
-
-    const axeHi = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-    expect(axeHi.violations).toEqual([]);
+    await assertNoOverflowAndAccessible(page);
     expect(errors).toEqual([]);
   });
 
-  test('refuses cross-origin requests with 403 and malformed JSON with 400', async ({
-    request,
-  }) => {
+  test('supports direct deep-links and blocks untrusted requests', async ({ page, request }) => {
+    const deepLinkResponse = await page.goto('/app/stockout');
+    expect(deepLinkResponse?.status()).toBe(200);
+    await expect(
+      page.getByRole('heading', { name: '14-Day Stockout Runway Forecast' }),
+    ).toBeVisible();
+
     const crossSite = await request.get('/api/health', {
       headers: { Origin: 'https://untrusted.example' },
     });

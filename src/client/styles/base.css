@@ -42,52 +42,18 @@ body {
   top: 1rem;
 }
 
-.app-shell {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-
-.site-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem 1.5rem;
-  border-bottom: 1px solid var(--border-hairline);
-  background: var(--bg-surface);
-}
-
-.brand-block {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
 .brand-mark {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 2.5rem;
+  height: 2.5rem;
   border-radius: 0.5rem;
   background: var(--accent-teal);
   color: var(--bg-surface);
   font-weight: 700;
   font-family: var(--font-mono);
-}
-
-.brand-title {
-  margin: 0;
-  font-weight: 700;
-  font-size: 1.25rem;
-}
-
-.brand-subtitle {
-  margin: 0;
-  color: var(--ink-secondary);
-  font-size: 0.9375rem;
+  flex-shrink: 0;
 }
 
 .locale-button,
@@ -127,49 +93,12 @@ body {
   text-decoration: underline;
 }
 
-.main-workspace {
-  flex: 1;
-  width: 100%;
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-
-.panel,
-.hero-panel {
+.panel {
   background: var(--bg-surface);
   border: 1px solid var(--border-hairline);
   border-radius: 0.75rem;
   padding: 1.25rem;
   overflow: clip;
-}
-
-.hero-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.5rem;
-  align-items: center;
-}
-
-@media (min-width: 840px) {
-  .hero-grid {
-    grid-template-columns: 1.15fr 1fr;
-  }
-}
-
-.hero-panel h1 {
-  margin: 0.5rem 0 0.75rem;
-  font-size: clamp(1.6rem, 3vw, 2.35rem);
-  line-height: 1.15;
-}
-
-.hero-lead {
-  color: var(--ink-secondary);
-  max-width: 60ch;
-  margin-bottom: 1rem;
 }
 
 .status-pill {
@@ -183,7 +112,6 @@ body {
   font-weight: 700;
 }
 
-.hero-diagram-wrap,
 .svg-frame {
   background: var(--bg-paper);
   border: 1px solid var(--border-hairline);
@@ -192,15 +120,10 @@ body {
   overflow: clip;
 }
 
-.hero-svg,
 .chart-svg {
   width: 100%;
   height: auto;
   display: block;
-}
-
-.dispatch-arc-track {
-  stroke: var(--border-hairline);
 }
 
 @keyframes dashFlow {
@@ -215,30 +138,6 @@ body {
   animation: dashFlow 1.6s linear infinite;
 }
 
-.node-surplus {
-  fill: var(--status-healthy-bg);
-  stroke: var(--status-healthy);
-  stroke-width: 2;
-}
-
-.node-deficit {
-  fill: var(--status-critical-bg);
-  stroke: var(--status-critical);
-  stroke-width: 2;
-}
-
-.node-title {
-  font-size: 12px;
-  font-weight: 700;
-  fill: var(--ink-primary);
-}
-
-.node-meta {
-  font-size: 10px;
-  font-family: var(--font-mono);
-  fill: var(--ink-secondary);
-}
-
 .transfer-pill-bg {
   fill: var(--accent-teal);
 }
@@ -250,26 +149,10 @@ body {
   font-family: var(--font-mono);
 }
 
-.how-strip {
-  margin-top: 1.25rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--border-hairline);
-}
-
 .section-kicker,
 .panel-title {
   margin: 0 0 0.75rem;
   font-size: 1.125rem;
-}
-
-.how-list {
-  margin: 0;
-  padding-left: 1.25rem;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 0.75rem;
-  font-size: 0.9375rem;
-  color: var(--ink-secondary);
 }
 
 .workbench-stack,
@@ -279,11 +162,26 @@ body {
   gap: 1.25rem;
 }
 
-.chip-row,
-.radio-row {
-  display: flex;
-  flex-wrap: wrap;
+.chip-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 0.625rem;
+}
+
+.radio-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 0.625rem;
+}
+
+@media (min-width: 900px) {
+  .chip-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .radio-row:has(> :nth-child(4)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .chip-btn {
@@ -485,12 +383,19 @@ body {
   display: grid;
   grid-template-columns: 1fr;
   gap: 1.25rem;
+  align-items: start;
 }
 
 @media (min-width: 900px) {
   .two-col-grid {
     grid-template-columns: 1.1fr 0.9fr;
   }
+}
+
+.chart-grid-line {
+  stroke: var(--border-hairline);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
 }
 
 .critical-zone-band {
@@ -649,6 +554,11 @@ body {
 
 .mono-cell {
   font-family: var(--font-mono);
+}
+
+.currency-cell {
+  font-family: var(--font-mono);
+  white-space: nowrap;
 }
 
 .graph-donor-box {

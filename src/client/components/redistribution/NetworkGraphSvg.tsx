@@ -1,6 +1,6 @@
 /**
  * Native SVG inter-facility redistribution topology graph showing donor-to-recipient routes.
- * Renders node tiers and transfer arcs with accessible summary text and zero chart bloat.
+ * Formats facility labels cleanly at word boundaries so labels never clip mid-word.
  * Collaborators: src/client/config/chart-geometry.ts, src/shared/types/plan-contracts.ts
  * Governs: EFFICIENCY.md › Zero Chart Libraries, ACCESSIBILITY.md › Accessible Diagrams
  */
@@ -13,6 +13,14 @@ export interface NetworkGraphSvgProps {
   readonly transfers: readonly RedistributionProposal[];
 }
 
+function cleanFacilityLabel(rawName: string): string {
+  const withoutParen = rawName.split('(')[0]?.trim() ?? rawName;
+  if (withoutParen.length <= 22) {
+    return withoutParen;
+  }
+  return `${withoutParen.slice(0, 19)}...`;
+}
+
 function NetworkRouteRow({
   tx,
   y,
@@ -22,18 +30,18 @@ function NetworkRouteRow({
 }): JSX.Element {
   return (
     <g>
-      <line x1="150" y1={y} x2="410" y2={y} className="dispatch-arc-flow" strokeWidth="3" />
-      <rect x="20" y={y - 14} width="130" height="28" rx="6" className="graph-donor-box" />
-      <text x="85" y={y + 5} textAnchor="middle" className="graph-node-text">
-        {tx.fromFacilityName.slice(0, 14)}
+      <line x1="210" y1={y} x2="470" y2={y} className="dispatch-arc-flow" strokeWidth="3" />
+      <rect x="16" y={y - 16} width="194" height="32" rx="8" className="graph-donor-box" />
+      <text x="113" y={y + 4} textAnchor="middle" className="graph-node-text">
+        {cleanFacilityLabel(tx.fromFacilityName)}
       </text>
-      <rect x="235" y={y - 12} width="90" height="24" rx="12" className="transfer-pill-bg" />
-      <text x="280" y={y + 4} textAnchor="middle" className="transfer-pill-text">
+      <rect x="290" y={y - 14} width="100" height="28" rx="14" className="transfer-pill-bg" />
+      <text x="340" y={y + 4} textAnchor="middle" className="transfer-pill-text">
         +{tx.transferUnits}u
       </text>
-      <rect x="410" y={y - 14} width="130" height="28" rx="6" className="graph-rec-box" />
-      <text x="475" y={y + 5} textAnchor="middle" className="graph-node-text">
-        {tx.toFacilityName.slice(0, 14)}
+      <rect x="470" y={y - 16} width="194" height="32" rx="8" className="graph-rec-box" />
+      <text x="567" y={y + 4} textAnchor="middle" className="graph-node-text">
+        {cleanFacilityLabel(tx.toFacilityName)}
       </text>
     </g>
   );
@@ -45,19 +53,19 @@ export function NetworkGraphSvg({ transfers }: NetworkGraphSvgProps): JSX.Elemen
     return null;
   }
   const visible = transfers.slice(0, CHART_GEOMETRY.SERIES_LIMIT);
-  const rowStep = 46;
+  const viewHeight = Math.max(120, visible.length * CHART_GEOMETRY.NETWORK_ROW_STEP + 32);
 
   return (
     <div className="svg-frame network-graph-wrap">
       <svg
-        viewBox={`0 0 ${String(CHART_GEOMETRY.NETWORK_WIDTH)} ${String(CHART_GEOMETRY.NETWORK_HEIGHT)}`}
+        viewBox={`0 0 ${String(CHART_GEOMETRY.NETWORK_WIDTH)} ${String(viewHeight)}`}
         className="chart-svg"
         role="img"
         aria-label={`Inter-facility transfer network showing ${String(visible.length)} active routes`}
       >
         <g aria-hidden="true">
           {visible.map((tx, idx) => (
-            <NetworkRouteRow key={tx.id} tx={tx} y={40 + idx * rowStep} />
+            <NetworkRouteRow key={tx.id} tx={tx} y={36 + idx * CHART_GEOMETRY.NETWORK_ROW_STEP} />
           ))}
         </g>
       </svg>

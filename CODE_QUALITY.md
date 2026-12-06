@@ -22,17 +22,17 @@
 - `src/server/middleware/` — security headers, same-origin guard, IP rate limiter, bounded Zod validator, central error handler
 - `src/server/services/` — multi-adapter implementations (`ai/`: Gemini, deterministic fallback, SHA-256 cached decorator, ward triage; `repository/`: in-memory + JSON file)
 - `src/server/features/` — `health/`, `stockout/`, `expiry/`, `redistribution/`, `procurement/`, `intelligence/`
-- `src/client/` — `config/`, `types/`, `lib/`, `hooks/`, `components/` (code-split workbench, native SVG charts, bilingual English/Hindi UI)
+- `src/client/` — `config/`, `types/`, `lib/` (`router.ts`, `api-client.ts`), `hooks/`, `pages/` (`LandingPage`, `OverviewPage`, `StockoutPage`, `ExpiryPage`, `RedistributionPage`, `ProcurementPage`), `components/` (multi-page workspace shell, native SVG charts, bilingual English/Hindi UI)
 
 ## Measured Audit
 
-| Metric                     | Measured Result                                                               | Verification Command                 |
-| -------------------------- | ----------------------------------------------------------------------------- | ------------------------------------ |
-| Source files / LOC         | 76 files, 4,240 LOC (avg 55.8, max 195)                                       | `repo-metrics.py .`                  |
-| Module headers / JSDoc     | 100% file headers, 1.54 JSDoc per export                                      | `repo-metrics.py .`                  |
-| Type & lint hygiene        | 0 `any`, 0 `eslint-disable`, 0 errors, 0 warnings                             | `npm run lint` & `npm run typecheck` |
-| Test coverage              | 98.99% lines (690/697), 99.14% functions (232/234), 90.17% branches (257/285) | `npm run test:coverage`              |
-| Structural & craft audit   | 0 findings across 77 source files and 13 test files                           | `npm run audit:cq`                   |
-| Production vulnerabilities | 0 known vulnerabilities                                                       | `npm audit --omit=dev`               |
-| E2E & WCAG 2.2 AA          | Desktop Chrome + Pixel 7 mobile passed (0 axe violations)                     | `npm run test:e2e`                   |
-| Repository size & branch   | 1.21 MiB git objects, single `main` branch                                    | `git count-objects -vH`              |
+| Metric                     | Measured Result                                           | Verification Command                 |
+| -------------------------- | --------------------------------------------------------- | ------------------------------------ |
+| Source files / LOC         | 85 files, 5,119 LOC (avg 60.2, max 195)                   | `repo-metrics.py .`                  |
+| Module headers / JSDoc     | 100% file headers, 1.53 JSDoc per export                  | `repo-metrics.py .`                  |
+| Type & lint hygiene        | 0 `any`, 0 `eslint-disable`, 0 errors, 0 warnings         | `npm run lint` & `npm run typecheck` |
+| Test coverage              | 96.99% lines, 96.77% functions, 90.51% branches           | `npm run test:coverage`              |
+| Structural & craft audit   | 0 findings across 87 source files and 14 test files       | `npm run audit:cq`                   |
+| Production vulnerabilities | 0 known vulnerabilities                                   | `npm audit --omit=dev`               |
+| E2E & WCAG 2.2 AA          | Desktop Chrome + Pixel 7 mobile passed (0 axe violations) | `npm run test:e2e`                   |
+| Repository size & branch   | 1.42 MiB git objects, single `main` branch                | `git count-objects -vH`              |

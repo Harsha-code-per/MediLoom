@@ -132,7 +132,7 @@ export function WardAlertTriage({
         onSubmit={handleSubmit}
       />
       <p id="ward-alert-hint" className="hint-text">
-        {triageBanner ?? copy.triagePlaceholder}
+        {triageBanner ?? copy.triageHint}
       </p>
     </section>
   );

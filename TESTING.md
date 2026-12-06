@@ -20,9 +20,10 @@
 | `tests/server/features/redistribution/service.test.ts` | Benchmark A/B/C matching, 10-day donor buffer, cold-chain monsoon rejection, `POST /api/redistribution/propose` & `/decisions`                           |
 | `tests/server/features/procurement/service.test.ts`    | Reorder point calculation, inbound transfer credit, `POST /api/procurement/plan`                                                                         |
 | `tests/server/features/intelligence/service.test.ts`   | Facade orchestration, `POST /api/intelligence/plan` and `POST /api/intelligence/triage`                                                                  |
-| `tests/client/App.test.tsx`                            | Shell readiness, verdict rendering, Hindi toggle (`lang="hi"`), offline fallback status                                                                  |
-| `tests/client/workbench.test.tsx`                      | Preset/role/scenario switching, ward triage validation & submission, transfer approval/dispatch, manifest export, error recovery                         |
-| `e2e/app.spec.ts`                                      | Full live browser walkthrough (Desktop Chrome + Pixel 7) with axe WCAG 2.2 AA, overflow check, CSP check, and security probes                            |
+| `tests/client/App.test.tsx`                            | Landing page (`/`), Hindi toggle (`lang="hi"`), `/app/overview` navigation, deep-link `/app/procurement`, popstate fallback, offline status              |
+| `tests/client/workbench.test.tsx`                      | Sidebar collapse/expand, ward triage validation & alert intake, role/scenario/preset switching, module quick-links, Hindi & error recovery               |
+| `tests/client/pages.test.tsx`                          | Dedicated module routes (`/app/stockout`, `/app/expiry`, `/app/redistribution`, `/app/procurement`), stock edits, transfer workflow, manifest export     |
+| `e2e/app.spec.ts`                                      | Live Landing (`/`) to all 5 `/app/*` pages walkthrough (Desktop Chrome + Pixel 7) with axe WCAG 2.2 AA, overflow check, CSP check, and security probes   |
 
 ## Commands
 

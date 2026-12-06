@@ -49,7 +49,7 @@ function buildFactsSummary(
     ? `${topStockout.facilityName} ${topStockout.medicineName} cover is ${String(topStockout.daysOfCover)}d`
     : 'No stockout risks';
   const leadMove = topTransfer
-    ? `Top transfer: ${String(topTransfer.transferUnits)}u ${topTransfer.medicineName} (${topTransfer.fromFacilityName} -> ${topTransfer.toFacilityName})`
+    ? `Top transfer moves ${String(topTransfer.transferUnits)}u ${topTransfer.medicineName} from ${topTransfer.fromFacilityName} to ${topTransfer.toFacilityName}`
     : 'No transfers needed';
   return `${String(metrics.criticalStockouts)} critical stockouts, ${String(metrics.atRiskExpiryUnits)} at-risk expiry units, ${String(metrics.totalUnitsRedistributed)} units matched for redistribution. ${leadRisk}. ${leadMove}.`;
 }

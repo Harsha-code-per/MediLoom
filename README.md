@@ -70,7 +70,7 @@ Example request (`POST /api/intelligence/plan` with Brief Benchmark A/B/C):
     "totalUnitsRedistributed": 42
   },
   "narrative": {
-    "summary": "Supply intelligence evaluated for hospital_pharmacist under normal. 1 critical stockouts...",
+    "summary": "Supply intelligence evaluated for Hospital Pharmacy Lead under Normal Operations. 1 critical stockouts...",
     "source": "deterministic_fallback"
   }
 }
@@ -134,6 +134,6 @@ Configuration variables (see `.env.example`): `PORT` (`8080`), `NODE_ENV`, `LOG_
 
 - `src/shared/` — shared Zod contracts
 - `src/server/` — Hono server (`config/`, `types/`, `lib/`, `middleware/`, `services/`, `features/`)
-- `src/client/` — React 19 UI (`config/`, `types/`, `lib/`, `hooks/`, `components/`, `styles/`)
+- `src/client/` — React 19 multi-page UI (`config/`, `types/`, `lib/`, `hooks/`, `pages/`, `components/`, `styles/`) supporting `/` landing and `/app/{overview,stockout,expiry,redistribution,procurement}` modules
 - `tests/` & `e2e/` — mirrored Vitest suites and Playwright + axe-core E2E specs
 - **Sources:** WHO Essential Medicines List supply-chain FEFO standards; Google `@google/genai` SDK documentation; WCAG 2.2 AA specification.

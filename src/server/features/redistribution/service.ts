@@ -44,6 +44,18 @@ interface ProposalBuildInput {
   readonly context: ContextProfile;
 }
 
+function formatUnitsLabel(count: number): string {
+  return count === 1 ? '1 unit' : `${String(count)} units`;
+}
+
+function buildTransferRationale(units: number, preventsExpiryUnits: number): string {
+  const transferLabel = formatUnitsLabel(units);
+  if (preventsExpiryUnits > 0) {
+    return `Transfers ${transferLabel} before expiry, saving ${formatUnitsLabel(preventsExpiryUnits)} from wastage.`;
+  }
+  return `Balances ${transferLabel} of surplus while preserving donor reserve buffer.`;
+}
+
 function buildProposal(input: ProposalBuildInput): RedistributionProposal {
   const { donor, recipient, units, transitDays, context } = input;
   const donorBurn = donor.dailyConsumption * context.demandMultiplier;
@@ -53,7 +65,6 @@ function buildProposal(input: ProposalBuildInput): RedistributionProposal {
     units,
     Math.max(0, Math.round(donor.currentUnits - donorConsumable)),
   );
-
   return {
     id: `${donor.medicineId}-${donor.facilityId}-to-${recipient.facilityId}`,
     medicineId: donor.medicineId,
@@ -68,10 +79,7 @@ function buildProposal(input: ProposalBuildInput): RedistributionProposal {
     estimatedTransitDays: transitDays,
     preventsExpiryUnits,
     coldChainCompliant: !donor.coldChainRequired || transitDays <= 2,
-    rationale:
-      preventsExpiryUnits > 0
-        ? `Transfers ${String(units)} units before expiry, saving ${String(preventsExpiryUnits)} at-risk units.`
-        : `Balances ${String(units)} surplus units while preserving donor reserve buffer.`,
+    rationale: buildTransferRationale(units, preventsExpiryUnits),
     status: 'proposed',
   };
 }

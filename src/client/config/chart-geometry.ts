@@ -1,26 +1,24 @@
 /**
  * Named SVG geometry constants for MediLoom runway, network topology, and hero graphics.
  * Keeps coordinate systems, padding, and stroke radii centralized outside TSX components.
- * Collaborators: src/client/components/stockout/RunwayChartSvg.tsx, NetworkGraphSvg.tsx, HeroEquilibrium.tsx
+ * Collaborators: src/client/components/stockout/RunwayChartSvg.tsx, NetworkGraphSvg.tsx
  * Governs: CODE_QUALITY.md › No Magic Numbers, EFFICIENCY.md › Native SVG Graphics
  */
 
 /** Shared SVG canvas dimensions and coordinate constants. */
 export const CHART_GEOMETRY = {
-  RUNWAY_WIDTH: 640,
-  RUNWAY_HEIGHT: 260,
-  PAD_LEFT: 48,
-  PAD_RIGHT: 20,
-  PAD_TOP: 20,
-  PAD_BOTTOM: 36,
+  RUNWAY_WIDTH: 660,
+  RUNWAY_HEIGHT: 280,
+  PAD_LEFT: 56,
+  PAD_RIGHT: 24,
+  PAD_TOP: 24,
+  PAD_BOTTOM: 44,
   HORIZON_DAYS: 14,
   CRITICAL_DAYS_X: 5,
-  TICK_COUNT: 4,
-  HERO_WIDTH: 520,
-  HERO_HEIGHT: 220,
-  NETWORK_WIDTH: 560,
-  NETWORK_HEIGHT: 220,
-  NODE_RADIUS: 26,
+  Y_TICK_STEPS: 3,
+  NETWORK_WIDTH: 680,
+  NETWORK_HEIGHT: 240,
+  NETWORK_ROW_STEP: 52,
   SERIES_LIMIT: 4,
 } as const;
 

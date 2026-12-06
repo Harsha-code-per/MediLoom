@@ -1,47 +1,88 @@
 /**
- * Lazy-loaded clinical supply workbench uniting context controls, triage, and live intelligence.
- * Keeps initial landing payload minimal while rendering full analytics once loaded.
- * Collaborators: src/client/hooks/use-supply-plan.ts, src/client/components/*
+ * Multi-page workspace container routing /app/* paths across dedicated MediLoom feature pages.
+ * Shares supply plan state seamlessly across Overview, Stockouts, Expiry, Redistribution, and Orders.
+ * Collaborators: src/client/components/layout/WorkspaceShell.tsx, src/client/pages/*
  * Governs: EFFICIENCY.md › Route Code-Splitting, ACCESSIBILITY.md › Focus Management
  */
-import type { JSX, RefObject } from 'react';
+import { useRef, type JSX } from 'react';
 import type { Locale } from '../../../shared/types/contracts.js';
-import { useSupplyPlan } from '../../hooks/use-supply-plan.js';
-import { ExpiryHeatmap } from '../expiry/ExpiryHeatmap.js';
-import { ContextBar } from '../intelligence/ContextBar.js';
-import { DecisionVerdictCard } from '../intelligence/DecisionVerdictCard.js';
-import { WardAlertTriage } from '../intelligence/WardAlertTriage.js';
-import { ProcurementTable } from '../procurement/ProcurementTable.js';
-import { TransferProposalList } from '../redistribution/TransferProposalList.js';
-import { InventoryMatrix } from '../stockout/InventoryMatrix.js';
-import { RunwayChartSvg } from '../stockout/RunwayChartSvg.js';
+import type { SupplyPlanResponse } from '../../../shared/types/plan-contracts.js';
+import { useSupplyPlan, type SupplyPlanController } from '../../hooks/use-supply-plan.js';
+import type { AppRoute } from '../../lib/router.js';
+import { ExpiryPage } from '../../pages/ExpiryPage.js';
+import { OverviewPage } from '../../pages/OverviewPage.js';
+import { ProcurementPage } from '../../pages/ProcurementPage.js';
+import { RedistributionPage } from '../../pages/RedistributionPage.js';
+import { StockoutPage } from '../../pages/StockoutPage.js';
+import { WorkspaceShell } from '../layout/WorkspaceShell.js';
 
-/** Props for SupplyWorkbench view. */
+/** Props for SupplyWorkbench workspace router. */
 export interface SupplyWorkbenchProps {
+  readonly route: Exclude<AppRoute, '/'>;
   readonly locale: Locale;
-  readonly verdictHeadingRef: RefObject<HTMLHeadingElement | null>;
+  readonly engineStatusText: string;
+  readonly onToggleLocale: () => void;
+  readonly onNavigate: (route: AppRoute) => void;
 }
 
-/** Render interactive context controls, ward alert intake, and result-first supply intelligence. */
-export function SupplyWorkbench({ locale, verdictHeadingRef }: SupplyWorkbenchProps): JSX.Element {
+function ActiveFeaturePage(params: {
+  readonly route: Exclude<AppRoute, '/'>;
+  readonly locale: Locale;
+  readonly ctrl: SupplyPlanController;
+  readonly plan: SupplyPlanResponse;
+  readonly verdictHeadingRef: React.RefObject<HTMLHeadingElement | null>;
+  readonly onNavigate: (route: AppRoute) => void;
+}): JSX.Element {
+  const { route, locale, ctrl, plan, verdictHeadingRef, onNavigate } = params;
+  if (route === '/app/stockout') {
+    return <StockoutPage locale={locale} plan={plan} onUpdateUnits={ctrl.updateUnits} />;
+  }
+  if (route === '/app/expiry') {
+    return <ExpiryPage locale={locale} plan={plan} />;
+  }
+  if (route === '/app/redistribution') {
+    return (
+      <RedistributionPage
+        locale={locale}
+        plan={plan}
+        statuses={ctrl.transferStatuses}
+        onUpdateStatus={ctrl.updateTransferStatus}
+      />
+    );
+  }
+  if (route === '/app/procurement') {
+    return <ProcurementPage locale={locale} plan={plan} />;
+  }
+  return (
+    <OverviewPage
+      locale={locale}
+      ctrl={ctrl}
+      plan={plan}
+      verdictHeadingRef={verdictHeadingRef}
+      onNavigate={onNavigate}
+    />
+  );
+}
+
+/** Render the active feature page inside MediLoom's responsive multi-page workspace shell. */
+export function SupplyWorkbench({
+  route,
+  locale,
+  engineStatusText,
+  onToggleLocale,
+  onNavigate,
+}: SupplyWorkbenchProps): JSX.Element {
   const ctrl = useSupplyPlan(locale);
+  const verdictHeadingRef = useRef<HTMLHeadingElement | null>(null);
 
   return (
-    <div className="workbench-stack">
-      <ContextBar
-        locale={locale}
-        presetId={ctrl.presetId}
-        role={ctrl.role}
-        scenario={ctrl.scenario}
-        onSelectPreset={ctrl.selectPreset}
-        onChangeRole={ctrl.setRole}
-        onChangeScenario={ctrl.setScenario}
-      />
-      <WardAlertTriage
-        locale={locale}
-        triageBanner={ctrl.triageBanner}
-        onApplyAlert={ctrl.applyWardAlert}
-      />
+    <WorkspaceShell
+      route={route}
+      locale={locale}
+      engineStatusText={engineStatusText}
+      onToggleLocale={onToggleLocale}
+      onNavigate={onNavigate}
+    >
       {ctrl.planState.status === 'loading' ? (
         <p className="panel" role="status">
           Computing supply runway and constrained transfers...
@@ -53,30 +94,15 @@ export function SupplyWorkbench({ locale, verdictHeadingRef }: SupplyWorkbenchPr
         </p>
       ) : null}
       {ctrl.planState.status === 'ready' ? (
-        <div className="results-stack">
-          <DecisionVerdictCard
-            locale={locale}
-            plan={ctrl.planState.data}
-            headingRef={verdictHeadingRef}
-          />
-          <div className="two-col-grid">
-            <RunwayChartSvg locale={locale} stockouts={ctrl.planState.data.stockouts} />
-            <ExpiryHeatmap locale={locale} expiries={ctrl.planState.data.expiries} />
-          </div>
-          <TransferProposalList
-            locale={locale}
-            transfers={ctrl.planState.data.transfers}
-            statuses={ctrl.transferStatuses}
-            onUpdateStatus={ctrl.updateTransferStatus}
-          />
-          <InventoryMatrix
-            locale={locale}
-            stockouts={ctrl.planState.data.stockouts}
-            onUpdateUnits={ctrl.updateUnits}
-          />
-          <ProcurementTable locale={locale} procurement={ctrl.planState.data.procurement} />
-        </div>
+        <ActiveFeaturePage
+          route={route}
+          locale={locale}
+          ctrl={ctrl}
+          plan={ctrl.planState.data}
+          verdictHeadingRef={verdictHeadingRef}
+          onNavigate={onNavigate}
+        />
       ) : null}
-    </div>
+    </WorkspaceShell>
   );
 }

@@ -1,7 +1,7 @@
 /**
  * Client runtime constants and localized UI copy dictionaries (English and Hindi).
  * Centralizes all strings, role labels, and scenario descriptions outside components.
- * Collaborators: src/client/hooks/use-locale.ts, src/client/components/*
+ * Collaborators: src/client/hooks/use-locale.ts, src/client/components/*, src/client/pages/*
  * Governs: ACCESSIBILITY.md › Language Parity, CODE_QUALITY.md › Constants
  */
 import type { Locale, ScenarioMode, UserRole } from '../../shared/types/contracts.js';
@@ -19,18 +19,22 @@ export interface UiCopy {
   readonly brandTagline: string;
   readonly skipToMain: string;
   readonly switchLanguageLabel: string;
+  readonly switchLanguageCompact: string;
   readonly statusChecking: string;
   readonly statusReady: string;
   readonly statusOffline: string;
+  readonly heroStatNumber: string;
+  readonly heroStatUnit: string;
   readonly heroHeadline: string;
+  readonly heroHighlight: string;
   readonly heroSubhead: string;
   readonly heroCta: string;
   readonly howTitle: string;
-  readonly howSteps: readonly string[];
   readonly roleLegend: string;
   readonly scenarioLegend: string;
   readonly presetLabel: string;
   readonly triageTitle: string;
+  readonly triageHint: string;
   readonly triagePlaceholder: string;
   readonly triageButton: string;
   readonly triageSample: string;
@@ -46,6 +50,7 @@ export interface UiCopy {
   readonly exportManifestLabel: string;
   readonly sourceGemini: string;
   readonly sourceFallback: string;
+  readonly backToHome: string;
   readonly roleNames: Readonly<Record<UserRole, string>>;
   readonly scenarioNames: Readonly<Record<ScenarioMode, string>>;
 }
@@ -53,27 +58,26 @@ export interface UiCopy {
 const COPY_EN: UiCopy = {
   brandTitle: 'MediLoom',
   brandTagline: 'Last-Mile Medicine Supply Intelligence',
-  skipToMain: 'Skip to main workspace',
+  skipToMain: 'Skip to main content',
   switchLanguageLabel: 'हिन्दी में देखें',
-  statusChecking: 'Checking supply engine readiness...',
-  statusReady: 'Supply intelligence engine ready',
-  statusOffline: 'Offline deterministic mode active',
-  heroHeadline: 'Prevent Essential Medicine Stockouts Before They Happen',
+  switchLanguageCompact: 'हिन्दी',
+  statusChecking: 'Checking engine...',
+  statusReady: 'Engine ready',
+  statusOffline: 'Offline rules active',
+  heroStatNumber: '4',
+  heroStatUnit: 'days until Facility A runs out.',
+  heroHeadline: 'Prevent essential medicine stockouts',
+  heroHighlight: 'before patients arrive to empty shelves.',
   heroSubhead:
-    'Predict facility runway, rescue near-expiry stock, and authorize safe inter-facility transfers before patients face empty pharmacy shelves.',
-  heroCta: 'Open Supply Workbench',
-  howTitle: 'How MediLoom Decides',
-  howSteps: [
-    '1. Deterministic Forecast: computes adjusted daily burn, days of cover, and FEFO wastage exposure.',
-    '2. Constrained Matching: pairs near-expiry donors to deficit facilities while preserving a 10-day safety buffer.',
-    '3. Grounded Gemini Brief: explains root causes and orders priority actions without inventing numbers.',
-  ],
+    'MediLoom forecasts daily burn across connected clinics, rescues near-expiry surplus before it spoils, and generates safe inter-facility transfers and net orders.',
+  heroCta: 'Launch Supply Command',
+  howTitle: 'How MediLoom decides',
   roleLegend: 'Operational Role',
   scenarioLegend: 'Supply Context',
   presetLabel: 'Benchmark Scenarios',
   triageTitle: 'Ward Alert Intake',
-  triagePlaceholder:
-    'Paste a ward note (e.g., Dengue cases doubled in ward 4, road to PHC flooded)...',
+  triageHint: 'Paste any messy ward or transport note to auto-configure role & scenario context.',
+  triagePlaceholder: 'Example: Dengue cases doubled in ward 4; road to rural PHC flooded...',
   triageButton: 'Apply Alert Context',
   triageSample: 'Try dengue flood alert',
   triageErrorTooShort: 'Please enter at least 5 characters describing the ward or supply alert.',
@@ -88,6 +92,7 @@ const COPY_EN: UiCopy = {
   exportManifestLabel: 'Export Manifest',
   sourceGemini: 'Gemini 2.5 Grounded Brief',
   sourceFallback: 'Deterministic Engine Brief',
+  backToHome: 'Overview Landing',
   roleNames: {
     hospital_pharmacist: 'Hospital Pharmacy Lead',
     rural_phc_officer: 'Rural PHC Officer',
@@ -102,28 +107,28 @@ const COPY_EN: UiCopy = {
 };
 
 const COPY_HI: UiCopy = {
-  brandTitle: 'मेडीलूम (MediLoom)',
+  brandTitle: 'मेडीलूम',
   brandTagline: 'अंतिम-मील दवा आपूर्ति बुद्धिमत्ता',
-  skipToMain: 'मुख्य कार्यक्षेत्र पर जाएं',
+  skipToMain: 'मुख्य सामग्री पर जाएं',
   switchLanguageLabel: 'Switch to English',
-  statusChecking: 'आपूर्ति इंजन की स्थिति जांची जा रही है...',
-  statusReady: 'आपूर्ति बुद्धिमत्ता इंजन तैयार है',
-  statusOffline: 'ऑफ़लाइन नियम-आधारित मोड सक्रिय है',
-  heroHeadline: 'आवश्यक दवाओं की कमी होने से पहले ही रोकें',
+  switchLanguageCompact: 'EN',
+  statusChecking: 'इंजन जांच जारी...',
+  statusReady: 'आपूर्ति इंजन तैयार',
+  statusOffline: 'ऑफ़लाइन नियम सक्रिय',
+  heroStatNumber: '4',
+  heroStatUnit: 'दिन शेष — केंद्र A में स्टॉक समाप्त होने में।',
+  heroHeadline: 'आवश्यक दवाओं की कमी को रोकें',
+  heroHighlight: 'मरीज़ों के खाली काउंटर पर पहुँचने से पहले।',
   heroSubhead:
-    'सुविधाओं की खपत का अनुमान लगाएं, समाप्ति के करीब स्टॉक बचाएं और सुरक्षित अंतर-सुविधा स्थानांतरण को स्वीकृत करें।',
-  heroCta: 'आपूर्ति कार्यक्षेत्र खोलें',
-  howTitle: 'मेडीलूम निर्णय प्रक्रिया',
-  howSteps: [
-    '1. नियम-आधारित पूर्वानुमान: समायोजित दैनिक खपत, स्टॉक अवधि और FEFO समाप्ति जोखिम की गणना करता है।',
-    '2. सुरक्षित मिलान: 10-दिन का बफर सुरक्षित रखते हुए अधिशेष को कमी वाले केंद्रों से जोड़ता है।',
-    '3. जेमिनी व्याख्या: इंजन के सटीक आंकड़ों के आधार पर मूल कारण और प्राथमिकता कार्रवाई समझाता है।',
-  ],
+    'मेडीलूम क्लीनिकों की दैनिक खपत का अनुमान लगाता है, समाप्ति के करीब अधिशेष को बचाता है और सुरक्षित अंतर-सुविधा स्थानांतरण की योजना बनाता है।',
+  heroCta: 'सप्लाई कमांड खोलें',
+  howTitle: 'मेडीलूम कैसे निर्णय लेता है',
   roleLegend: 'परिचालन भूमिका',
   scenarioLegend: 'आपूर्ति परिस्थिति',
   presetLabel: 'बेंचमार्क परिदृश्य',
   triageTitle: 'वार्ड अलर्ट संदेश',
-  triagePlaceholder: 'वार्ड संदेश लिखें (जैसे: डेंगू के मामले बढ़े, PHC मार्ग बाधित)...',
+  triageHint: 'भूमिका और परिस्थिति स्वतः सेट करने के लिए कोई भी वार्ड संदेश दर्ज करें।',
+  triagePlaceholder: 'उदाहरण: वार्ड 4 में डेंगू के मामले बढ़े, ग्रामीण PHC मार्ग बाधित...',
   triageButton: 'परिस्थिति लागू करें',
   triageSample: 'डेंगू अलर्ट उदाहरण भरें',
   triageErrorTooShort: 'कृपया कम से कम 5 अक्षरों का अलर्ट संदेश दर्ज करें।',
@@ -138,6 +143,7 @@ const COPY_HI: UiCopy = {
   exportManifestLabel: 'मैनिफेस्ट डाउनलोड करें',
   sourceGemini: 'जेमिनी 2.5 प्रमाणित सारांश',
   sourceFallback: 'नियम-आधारित इंजन सारांश',
+  backToHome: 'मुख्य पृष्ठ',
   roleNames: {
     hospital_pharmacist: 'अस्पताल फार्मेसी प्रमुख',
     rural_phc_officer: 'ग्रामीण PHC अधिकारी',

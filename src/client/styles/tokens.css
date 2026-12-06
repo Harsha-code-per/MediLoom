@@ -1,0 +1,17 @@
+/* Clinical Cartography & Dispatch Ledger design tokens */
+:root {
+  --bg-paper: #f7f5f0;
+  --bg-surface: #ffffff;
+  --bg-subtle: #ede9e0;
+  --ink-primary: #0f172a;
+  --ink-secondary: #334155;
+  --border-hairline: #cbd5e1;
+  --accent-teal: #0d6e6e;
+  --accent-teal-hover: #095252;
+  --status-critical: #b91c1c;
+  --status-warning: #b45309;
+  --status-surplus: #15803d;
+  --focus-ring: #0f172a;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}

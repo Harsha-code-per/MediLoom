@@ -1,0 +1,57 @@
+/**
+ * Hono application factory assembling security middleware, API routes, and static SPA delivery.
+ * Separates HTTP wiring from process startup so tests can exercise the full app without sockets.
+ * Collaborators: middleware/*, features/*, config/*
+ * Governs: docs/DECISIONS.md › ADR-001 (Conventional Layers)
+ */
+import { serveStatic } from '@hono/node-server/serve-static';
+import { Hono } from 'hono';
+import { compress } from 'hono/compress';
+import { HTTP_STATUS } from './config/http.js';
+import { LIMITS } from './config/limits.js';
+import { createHealthRoutes, type HealthRouteDeps } from './features/health/routes.js';
+import { AppError } from './lib/errors.js';
+import type { Logger } from './lib/logger.js';
+import { createErrorHandler } from './middleware/error-handler.js';
+import { rateLimiter } from './middleware/rate-limit.js';
+import { sameOriginGuard } from './middleware/same-origin.js';
+import { securityHeaders } from './middleware/security-headers.js';
+
+/** Dependencies injected into createApp from the composition root or test suite. */
+export interface AppDeps {
+  readonly logger: Logger;
+  readonly allowedOrigins: string;
+  readonly health: HealthRouteDeps;
+  readonly serveClient?: boolean;
+}
+
+/** Construct the configured Hono application with all middleware and routes. */
+export function createApp(deps: AppDeps): Hono {
+  const app = new Hono();
+
+  app.onError(createErrorHandler(deps.logger));
+  app.use('*', compress());
+  app.use('*', securityHeaders());
+
+  app.use('/api/*', rateLimiter());
+  app.use('/api/*', sameOriginGuard(deps.allowedOrigins));
+  app.route('/api/health', createHealthRoutes(deps.health));
+
+  app.all('/api/*', () => {
+    throw new AppError(HTTP_STATUS.NOT_FOUND, 'NOT_FOUND', 'API endpoint not found.');
+  });
+
+  if (deps.serveClient) {
+    app.use('/assets/*', async (c, next) => {
+      await next();
+      c.header(
+        'Cache-Control',
+        `public, max-age=${String(LIMITS.STATIC_MAX_AGE_SECONDS)}, immutable`,
+      );
+    });
+    app.use('*', serveStatic({ root: './dist/client' }));
+    app.get('*', serveStatic({ path: './dist/client/index.html' }));
+  }
+
+  return app;
+}

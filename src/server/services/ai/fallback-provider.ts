@@ -6,13 +6,15 @@
  */
 import type { AiInsightPort, DecisionNarrative, NarrativeInput } from '../../types/ports.js';
 
-const ROLE_LABELS: Readonly<Record<string, string>> = {
+/** Human-readable display labels for clinical roles. */
+export const ROLE_LABELS: Readonly<Record<string, string>> = {
   hospital_pharmacist: 'Hospital Pharmacy Lead',
   rural_phc_officer: 'Rural PHC Officer',
   regional_coordinator: 'Regional Coordinator',
 };
 
-const SCENARIO_LABELS: Readonly<Record<string, string>> = {
+/** Human-readable display labels for supply scenarios. */
+export const SCENARIO_LABELS: Readonly<Record<string, string>> = {
   normal: 'Normal Operations',
   outbreak_surge: 'Outbreak Surge (+40%)',
   monsoon_disruption: 'Monsoon Disruption (2x Lead)',
@@ -30,7 +32,7 @@ export class DeterministicInsightProvider implements AiInsightPort {
 
     if (input.locale === 'hi') {
       return Promise.resolve({
-        summary: `सक्रिय परिस्थिति (${scenarioLabel}) के आधार पर आपूर्ति विश्लेषण पूर्ण हुआ। ${input.factsSummary}`,
+        summary: `सक्रिय परिस्थिति — ${scenarioLabel}: आपूर्ति विश्लेषण पूर्ण हुआ। ${input.factsSummary}`,
         rootCause: 'उच्च दैनिक खपत, आपूर्तिकर्ता लीड-टाइम और समाप्ति के करीब बैच असंतुलन पैदा कर रहे हैं।',
         prioritizedAction:
           'प्रस्तावित अंतर-सुविधा स्थानांतरण को स्वीकृत करें और लीड-टाइम से कम स्टॉक वाली दवाओं का पुनः ऑर्डर जारी करें।',
@@ -38,7 +40,7 @@ export class DeterministicInsightProvider implements AiInsightPort {
       });
     }
     return Promise.resolve({
-      summary: `Supply plan for ${roleLabel} (${scenarioLabel}): ${input.factsSummary}`,
+      summary: `Supply plan for ${roleLabel} — ${scenarioLabel}: ${input.factsSummary}`,
       rootCause:
         'Elevated consumption velocity relative to supplier lead time and near-expiry surplus creates avoidable stockout exposure.',
       prioritizedAction:

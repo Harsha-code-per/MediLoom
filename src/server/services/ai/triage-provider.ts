@@ -13,6 +13,7 @@ import {
 } from '../../config/ai-prompts.js';
 import type { Logger } from '../../lib/logger.js';
 import type { TriageAssessment, WardTriagePort } from '../../types/ports.js';
+import { ROLE_LABELS, SCENARIO_LABELS } from './fallback-provider.js';
 import type { GeminiGenerator } from './gemini-provider.js';
 
 const TRIAGE_SCHEMA: Schema = {
@@ -52,10 +53,12 @@ function deterministicTriage(note: string, locale: 'en' | 'hi'): TriageAssessmen
   const isRural = /phc|rural|village|block|गाँव|ग्रामीण/.test(lower);
   const suggestedScenario = classifyScenario(lower);
   const suggestedRole = isRural ? 'rural_phc_officer' : 'hospital_pharmacist';
+  const scenarioLabel = SCENARIO_LABELS[suggestedScenario] ?? suggestedScenario;
+  const roleLabel = ROLE_LABELS[suggestedRole] ?? suggestedRole;
   const urgencyNote =
     locale === 'hi'
-      ? `वार्ड संदेश से ${suggestedScenario} परिदृश्य की पहचान की गई।`
-      : `Classified alert as ${suggestedScenario} for ${suggestedRole}.`;
+      ? `वार्ड संदेश से ${scenarioLabel} (${roleLabel}) की पहचान की गई।`
+      : `Classified alert as ${scenarioLabel} for ${roleLabel}.`;
 
   return {
     suggestedRole,

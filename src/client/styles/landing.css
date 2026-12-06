@@ -50,6 +50,28 @@
   background: rgba(255, 255, 255, 0.14);
   font-size: 0.8125rem;
   font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .landing-topbar {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    padding-bottom: 1.5rem;
+  }
+
+  .landing-wordmark {
+    font-size: 1.25rem;
+  }
+
+  .landing-status-chip {
+    padding: 0.3rem 0.55rem;
+    font-size: 0.75rem;
+  }
+
+  .landing-nav-cta {
+    display: none;
+  }
 }
 
 .landing-lang-btn,
@@ -200,6 +222,7 @@
   font-size: 0.8125rem;
   font-weight: 700;
   font-family: var(--font-mono);
+  white-space: nowrap;
 }
 
 .dispatch-row {
